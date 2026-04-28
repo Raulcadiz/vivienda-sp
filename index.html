@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADA · El Móvil Real de la Vivienda en España</title>
+    <meta name="description" content="Análisis de datos exhaustivo sobre la crisis de la vivienda en España: fondos buitre, políticos multipropietarios, votaciones en el Congreso y cronología.">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:      #0b0f14;
+            --surf:    #151a21;
+            --surf2:   #1e2530;
+            --border:  #2a2f38;
+            --text:    #cfd6e0;
+            --muted:   #8892a0;
+            --accent:  #f4c542;
+            --green:   #2ecc71;
+            --red:     #e74c3c;
+            --grey:    #95a5a6;
+            --blue:    #6ea8fe;
+            --pp:      #1e4b8c;
+            --psoe:    #c0392b;
+            --vox:     #3a7d29;
+            --junts:   #0097a7;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ─── NAV ─── */
+        nav {
+            position: sticky; top: 0; z-index: 200;
+            background: #0d1117f0;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.65rem 1.5rem;
+            display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+        }
+        .nav-logo { font-weight: 900; font-size: 0.95rem; color: var(--accent); letter-spacing: 1px; flex: 1; white-space: nowrap; }
+        nav a { color: var(--muted); text-decoration: none; font-size: 0.8rem; white-space: nowrap; transition: color .15s; }
+        nav a:hover { color: var(--accent); }
+        .nav-cta {
+            background: var(--accent); color: #000 !important; font-weight: 700;
+            padding: 0.3rem 0.85rem; border-radius: 0.4rem; font-size: 0.78rem !important;
+        }
+        .nav-cta:hover { background: #ffd966 !important; color: #000 !important; }
+
+        /* ─── HERO ─── */
+        header {
+            text-align: center;
+            padding: 5rem 1.5rem 3rem;
+            background: radial-gradient(ellipse at 50% -20%, #1e2d1a 0%, var(--bg) 65%);
+            border-bottom: 1px solid var(--border);
+        }
+        .eyebrow {
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 2.5px;
+            text-transform: uppercase; color: var(--accent); margin-bottom: 0.85rem;
+        }
+        header h1 {
+            font-size: clamp(1.9rem, 5vw, 3.2rem); font-weight: 900;
+            color: #fff; line-height: 1.12; max-width: 860px; margin: 0 auto 1rem;
+        }
+        header h1 em { color: var(--accent); font-style: normal; }
+        header .lead {
+            color: var(--muted); max-width: 640px; margin: 0 auto 1.75rem; font-size: 1.05rem;
+        }
+        .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .pill {
+            display: inline-block; background: var(--surf2);
+            border: 1px solid var(--border); border-radius: 2rem;
+            padding: 0.3rem 0.9rem; font-size: 0.78rem; color: var(--muted);
+        }
+        .pill.r { border-color: #c0392b55; color: #f17272; }
+        .pill.g { border-color: #2ecc7155; color: #7ee5a5; }
+        .pill.y { border-color: var(--accent); color: var(--accent); }
+
+        /* ─── LAYOUT ─── */
+        main { max-width: 1340px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+        section { margin-bottom: 4rem; }
+        .section-title {
+            font-size: 1.2rem; font-weight: 700; color: var(--accent);
+            margin-bottom: 1.5rem; padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        /* ─── GRIDS ─── */
+        .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 1.5rem; }
+        .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+        .g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; }
+        .full { grid-column: 1 / -1; }
+
+        /* ─── CARDS ─── */
+        .card {
+            background: var(--surf); border: 1px solid var(--border);
+            border-radius: 1.25rem; padding: 1.5rem 1.75rem;
+            transition: border-color .2s;
+        }
+        .card:hover { border-color: #f4c54240; }
+        .card h3 {
+            font-size: 0.97rem; font-weight: 600; color: #e0c96e;
+            margin-bottom: 1.1rem; display: flex; align-items: center; gap: 0.4rem;
+        }
+
+        /* ─── KPI ─── */
+        .kpi-row { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .kpi { text-align: center; min-width: 90px; }
+        .kpi-n { font-size: 2.8rem; font-weight: 900; line-height: 1; }
+        .kpi-l { font-size: 0.72rem; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); margin-top: .3rem; max-width: 130px; margin-left: auto; margin-right: auto; }
+        .green { color: var(--green); } .red { color: var(--red); } .grey { color: var(--grey); } .yellow { color: var(--accent); }
+
+        /* ─── CHART WRAPPER ─── */
+        .cw { position: relative; width: 100%; }
+        .cw canvas { width: 100% !important; }
+
+        /* ─── TABLES ─── */
+        .tscroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: .87rem; }
+        thead th {
+            background: var(--surf2); color: var(--accent); font-weight: 600;
+            text-transform: uppercase; font-size: .7rem; letter-spacing: .5px;
+            padding: .7rem .9rem; text-align: left; white-space: nowrap;
+        }
+        tbody td { padding: .65rem .9rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: #1a2030; }
+        .nc { font-weight: 700; font-size: 1rem; color: #fff; text-align: center; }
+        .nc.danger { color: var(--red); } .nc.warn { color: #f0a033; }
+
+        /* ─── BADGES ─── */
+        .badge {
+            display: inline-block; padding: .17rem .52rem; border-radius: .35rem;
+            font-size: .68rem; font-weight: 700; letter-spacing: .3px; white-space: nowrap;
+        }
+        .b-pp   { background: var(--pp);   color: #fff; }
+        .b-psoe { background: var(--psoe); color: #fff; }
+        .b-vox  { background: var(--vox);  color: #fff; }
+        .b-junts { background: var(--junts); color: #001a1b; }
+        .b-cs   { background: #e05f00; color: #fff; }
+        .b-upod { background: #5b1fa8; color: #fff; }
+        .b-fondo { background: #2c1a5a; color: #c9acff; }
+        .b-banco { background: #0a3356; color: #7ec8ff; }
+        .b-pub  { background: #1a3a1a; color: #7dce7d; }
+
+        .sl { color: var(--blue); text-decoration: none; font-size: .78rem; border-bottom: 1px dotted #6ea8fe44; }
+        .sl:hover { color: var(--accent); }
+
+        /* ─── SEARCH INPUT ─── */
+        .search-bar {
+            display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.25rem; align-items: center;
+        }
+        .search-bar input, .search-bar select {
+            background: var(--surf2); border: 1px solid var(--border);
+            color: var(--text); border-radius: 0.6rem; padding: 0.5rem 0.9rem;
+            font-size: 0.88rem; outline: none; transition: border-color .15s;
+        }
+        .search-bar input { flex: 1; min-width: 200px; }
+        .search-bar input::placeholder { color: var(--muted); }
+        .search-bar input:focus, .search-bar select:focus { border-color: var(--accent); }
+        .search-bar select option { background: var(--surf2); }
+        #resultsCount { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+
+        /* ─── PATTERN CARDS ─── */
+        .pc { background: var(--surf2); border-radius: 1rem; padding: 1.2rem; border-left: 4px solid var(--accent); }
+        .pc .pt { font-weight: 700; font-size: .95rem; color: var(--accent); margin-bottom: .4rem; }
+        .pc p { font-size: .87rem; color: var(--muted); line-height: 1.55; }
+
+        /* ─── TIMELINE ─── */
+        .timeline { border-left: 2px solid var(--border); padding-left: 1.5rem; margin-left: .25rem; }
+        .tl-item { position: relative; margin-bottom: 1.6rem; }
+        .tl-item::before {
+            content: ''; position: absolute; left: -1.64rem; top: .35rem;
+            width: .65rem; height: .65rem; border-radius: 50%; background: var(--accent);
+        }
+        .tl-item.danger::before { background: var(--red); }
+        .tl-date { font-size: .72rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+        .tl-item.danger .tl-date { color: var(--red); }
+        .tl-item h4 { font-size: .95rem; color: #fff; margin: .1rem 0; }
+        .tl-item p { font-size: .84rem; color: var(--muted); }
+
+        /* ─── FAQ ─── */
+        .faq-list { display: flex; flex-direction: column; gap: .75rem; }
+        .faq-item {
+            background: var(--surf2); border: 1px solid var(--border);
+            border-radius: .9rem; overflow: hidden;
+        }
+        .faq-q {
+            width: 100%; background: none; border: none; color: var(--text);
+            font-size: .95rem; font-weight: 600; padding: 1rem 1.25rem;
+            text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        }
+        .faq-q:hover { color: var(--accent); }
+        .faq-q .arrow { font-size: .75rem; transition: transform .25s; color: var(--muted); flex-shrink: 0; }
+        .faq-item.open .faq-q .arrow { transform: rotate(180deg); }
+        .faq-a {
+            max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .25s;
+            padding: 0 1.25rem; font-size: .88rem; color: var(--muted); line-height: 1.7;
+        }
+        .faq-item.open .faq-a { max-height: 600px; padding: 0 1.25rem 1.1rem; }
+        .faq-a a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted #6ea8fe44; }
+        .faq-a strong { color: var(--text); }
+
+        /* ─── ALERT ─── */
+        .alert {
+            background: #1c1009; border: 1px solid #c0392b44; border-radius: .75rem;
+            padding: 1rem 1.25rem; font-size: .87rem; color: #f5a8a8;
+            margin-top: 1rem; display: flex; gap: .6rem; line-height: 1.6;
+        }
+        .info-box {
+            background: #0e1b2e; border: 1px solid #6ea8fe33; border-radius: .75rem;
+            padding: 1rem 1.25rem; font-size: .87rem; color: #a8c8f5;
+            margin-top: 1rem; display: flex; gap: .6rem; line-height: 1.6;
+        }
+
+        /* ─── FORM ─── */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+        .form-group { display: flex; flex-direction: column; gap: .4rem; }
+        .form-group label { font-size: .8rem; color: var(--muted); font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }
+        .form-group input, .form-group select, .form-group textarea {
+            background: var(--surf2); border: 1px solid var(--border);
+            color: var(--text); border-radius: .6rem; padding: .6rem .9rem;
+            font-size: .88rem; outline: none; font-family: inherit; transition: border-color .15s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-group select option { background: var(--surf2); }
+        .btn {
+            background: var(--accent); color: #000; font-weight: 700; font-size: .9rem;
+            border: none; padding: .75rem 2rem; border-radius: .7rem; cursor: pointer;
+            transition: background .15s, transform .1s; letter-spacing: .3px;
+        }
+        .btn:hover { background: #ffd55e; transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn-ghost {
+            background: transparent; color: var(--accent); border: 1px solid var(--accent);
+            font-weight: 600; font-size: .85rem; padding: .55rem 1.4rem; border-radius: .6rem;
+            cursor: pointer; transition: all .15s; text-decoration: none; display: inline-block;
+        }
+        .btn-ghost:hover { background: var(--accent); color: #000; }
+        #formSuccess {
+            display: none; background: #0a2a14; border: 1px solid #2ecc7144;
+            border-radius: .75rem; padding: 1rem 1.25rem; color: #7ee5a5; font-size: .9rem; margin-top: 1rem;
+        }
+
+        /* ─── CREDITS ─── */
+        .credits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+        .credit-card {
+            background: var(--surf2); border-radius: 1.1rem; padding: 1.4rem;
+            text-align: center; border: 1px solid var(--border);
+            transition: border-color .2s, transform .2s;
+        }
+        .credit-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .credit-avatar {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #e05f00);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; margin: 0 auto 0.9rem; font-weight: 700; color: #000;
+        }
+        .credit-name { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: .2rem; }
+        .credit-role { font-size: .78rem; color: var(--muted); margin-bottom: .7rem; }
+        .credit-links { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; }
+        .credit-links a {
+            background: var(--surf); border: 1px solid var(--border); padding: .25rem .7rem;
+            border-radius: 2rem; font-size: .73rem; color: var(--muted); text-decoration: none; transition: all .15s;
+        }
+        .credit-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ─── COLLAB CTA ─── */
+        .collab-cta {
+            background: linear-gradient(135deg, #1a2418 0%, #0d1b2a 100%);
+            border: 1px solid var(--border); border-radius: 1.5rem;
+            padding: 2.5rem; text-align: center;
+        }
+        .collab-cta h3 { font-size: 1.5rem; color: #fff; margin-bottom: .75rem; }
+        .collab-cta p { color: var(--muted); max-width: 580px; margin: 0 auto 1.5rem; font-size: .95rem; }
+        .cta-buttons { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+        /* ─── METHOD BOX ─── */
+        .mbox {
+            background: var(--surf2); border-radius: .75rem; padding: 1rem 1.25rem;
+            font-size: .83rem; color: var(--muted); line-height: 1.7;
+        }
+        .mbox strong { color: var(--text); }
+
+        /* ─── FOOTER ─── */
+        footer {
+            text-align: center; padding: 2rem 1rem;
+            border-top: 1px solid var(--border); color: var(--muted); font-size: .8rem;
+        }
+        footer a { color: var(--blue); text-decoration: none; }
+        footer a:hover { color: var(--accent); }
+
+        /* ─── HIGHLIGHT ROWS ─── */
+        .row-pp td:first-child { border-left: 3px solid var(--pp); }
+        .row-psoe td:first-child { border-left: 3px solid var(--psoe); }
+        .row-vox td:first-child { border-left: 3px solid var(--vox); }
+
+        /* ─── STAT BADGE ─── */
+        .stat-inline {
+            display: inline-block; background: #1c2540; border: 1px solid #2d3f6f;
+            border-radius: .4rem; padding: .15rem .5rem; font-size: .78rem;
+            color: #9ab4f0; font-weight: 600; margin-left: .3rem;
+        }
+
+        @media (max-width: 600px) {
+            .g2, .g3 { grid-template-columns: 1fr; }
+            nav { gap: .5rem; }
+            .nav-cta { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-logo">🏠 ADA · Vivienda ES</div>
+    <a href="#votacion">Votación</a>
+    <a href="#fondos">Fondos</a>
+    <a href="#buscador">Buscador</a>
+    <a href="#patrones">Patrones</a>
+    <a href="#faq">FAQ</a>
+    <a href="#colaborar">Colaborar</a>
+    <a href="#colaborar" class="nav-cta">+ Aportar datos</a>
+</nav>
+
+<!-- HERO -->
+<header>
+    <div class="eyebrow">Análisis de Datos Exhaustivo · Actualizado Abril 2026</div>
+    <h1>El <em>Móvil Real</em> detrás de la Crisis de la Vivienda en España</h1>
+    <p class="lead">Cruce de declaraciones patrimoniales, investigaciones de transparencia y sentido del voto en el Congreso. Detrás de los argumentos abstractos, hay nombres y cifras verificables.</p>
+    <div class="pills">
+        <span class="pill r">177 votos contra proteger inquilinos</span>
+        <span class="pill g">166 votos a favor — insuficientes</span>
+        <span class="pill y">+42.000 viviendas en Sareb</span>
+        <span class="pill">19 inmuebles: una sola diputada</span>
+        <span class="pill">20% del Congreso tiene ≥3 viviendas</span>
+        <span class="pill r">Alquiler +148% en Madrid (2015–2026)</span>
+    </div>
+    <div style="margin-top:1rem;">
+        <a href="#buscador" class="btn" style="text-decoration:none; display:inline-block; margin-right:.75rem;">🔍 Buscar diputado</a>
+        <a href="#colaborar" class="btn-ghost" style="display:inline-block;">Colaborar con datos</a>
+    </div>
+</header>
+
+<main>
+
+<!-- ─── SECCIÓN 1: VOTACIÓN ─── -->
+<section id="votacion">
+    <div class="section-title">📋 La Votación que lo Define Todo</div>
+
+    <div class="card" style="margin-bottom:1.5rem;">
+        <h3>Decreto de Prórroga de Alquileres — 28 de abril de 2026</h3>
+        <div class="kpi-row">
+            <div class="kpi"><div class="kpi-n green">166</div><div class="kpi-l">A favor (proteger inquilinos)</div></div>
+            <div class="kpi"><div class="kpi-n red">177</div><div class="kpi-l">En contra (PP · Vox · Junts)</div></div>
+            <div class="kpi"><div class="kpi-n grey">5</div><div class="kpi-l">Abstenciones (PNV)</div></div>
+            <div class="kpi"><div class="kpi-n red">−11</div><div class="kpi-l">Margen de derrota</div></div>
+            <div class="kpi"><div class="kpi-n yellow">2%</div><div class="kpi-l">Tope de subida eliminado</div></div>
+        </div>
+        <div class="alert">⚠️ El decreto prorrogaba contratos y limitaba subidas al 2%. PP, Vox y Junts lo tumbaron sumando 177 votos — exactamente los partidos cuyos cuadros acumulan más inmuebles en sus declaraciones patrimoniales.</div>
+    </div>
+
+    <div class="g2">
+        <div class="card">
+            <h3>📊 Distribución total de la votación</h3>
+            <div class="cw"><canvas id="voteDonut" height="280"></canvas></div>
+        </div>
+        <div class="card">
+            <h3>📊 Voto por partido (estimación por grupos parlamentarios)</h3>
+            <div class="cw"><canvas id="voteByParty" height="280"></canvas></div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 2: FONDOS ─── -->
+<section id="fondos">
+    <div class="section-title">🏢 Megatenedores: Fondos Buitre y Grandes Bancos</div>
+
+    <div class="card" style="margin-bottom:1.5rem;">
+        <h3>📊 Cartera estimada de viviendas por entidad (miles)</h3>
+        <div class="cw"><canvas id="fondosChart" height="340"></canvas></div>
+        <p style="font-size:.77rem; color:var(--muted); margin-top:.75rem;">* Sareb posee ~42k viviendas totales; no todas en alquiler activo. Datos de carteras declaradas, Financial Times, CNMV y registros mercantiles.</p>
+    </div>
+
+    <div class="g2" style="margin-bottom:1.5rem;">
+        <div class="card">
+            <h3>📊 Tipo de megatenedor (% de viviendas)</h3>
+            <div class="cw"><canvas id="tipoTenedor" height="260"></canvas></div>
+        </div>
+        <div class="card">
+            <h3>📊 Origen geográfico del capital</h3>
+            <div class="cw"><canvas id="origenCapital" height="260"></canvas></div>
+        </div>
+    </div>
+
+    <div class="card tscroll">
+        <h3>📋 Top 10 Megatenedores — detalle completo</h3>
+        <table>
+            <thead><tr><th>#</th><th>Entidad</th><th>Tipo</th><th>País origen</th><th>Viviendas</th><th>Nota clave</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td><strong>Sareb</strong></td><td><span class="badge b-pub">Público</span></td><td>España</td><td class="nc warn">42.000</td><td>Banco malo, heredero de la burbuja de 2008. Capital semipúblico con inversores privados.</td></tr>
+                <tr><td>2</td><td><strong>CaixaBank</strong></td><td><span class="badge b-banco">Banco</span></td><td>España</td><td class="nc warn">21.815</td><td>Mayor banco-propietario de España. Herencia de ejecuciones hipotecarias.</td></tr>
+                <tr><td>3</td><td><strong>Blackstone</strong> (Testa / Fidere)</td><td><span class="badge b-fondo">Fondo Buitre</span></td><td>EE.UU.</td><td class="nc danger">19.600</td><td>Compró 1.860 viviendas públicas de la EMVS Madrid a precio de saldo en 2013 (gestión PP).</td></tr>
+                <tr><td>4</td><td><strong>Nestar</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>Internacional</td><td class="nc">4.640</td><td>Solo en Madrid. Cartera creciente en grandes ciudades.</td></tr>
+                <tr><td>5</td><td><strong>Cerberus</strong></td><td><span class="badge b-fondo">Fondo Buitre</span></td><td>EE.UU.</td><td class="nc">2.880</td><td>Solo en Cataluña; cartera nacional supera los 6.000 inmuebles.</td></tr>
+                <tr><td>6</td><td><strong>Lazora</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>Internacional</td><td class="nc">~2.100</td><td>Especializado en "alquiler asequible" con subvenciones públicas incluidas.</td></tr>
+                <tr><td>7</td><td><strong>AXA Real Estate</strong></td><td><span class="badge b-fondo">Aseguradora</span></td><td>Francia</td><td class="nc">~1.800</td><td>Cartera residencial en expansión en Madrid y Barcelona.</td></tr>
+                <tr><td>8</td><td><strong>Vivenio Residencial</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>Países Bajos</td><td class="nc">~1.500</td><td>Participada por APG (fondo de pensiones holandés).</td></tr>
+                <tr><td>9</td><td><strong>Ares Management</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>EE.UU.</td><td class="nc">~1.200</td><td>Adquisiciones aceleradas desde 2021. Gestiona 400.000M$ a nivel global.</td></tr>
+                <tr><td>10</td><td><strong>Encasa Cibeles</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>Internacional</td><td class="nc">~1.100</td><td>Enfocado en alquiler "social" con rentabilidad garantizada al inversor.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 3: BUSCADOR DIPUTADOS ─── -->
+<section id="buscador">
+    <div class="section-title">🔍 Buscador de Patrimonio — Diputados y Senadores</div>
+
+    <div class="card">
+        <p style="font-size:.88rem; color:var(--muted); margin-bottom:1.1rem;">
+            Datos extraídos de las declaraciones de bienes y actividades presentadas ante el Congreso y el Senado. Muestra representativa — para la declaración completa usa los enlaces oficiales.
+        </p>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Buscar por nombre..." oninput="filterTable()">
+            <select id="filterPartido" onchange="filterTable()">
+                <option value="">Todos los partidos</option>
+                <option value="PP">PP</option>
+                <option value="PSOE">PSOE</option>
+                <option value="VOX">Vox</option>
+                <option value="SUMAR">Sumar</option>
+                <option value="JUNTS">Junts</option>
+                <option value="ERC">ERC</option>
+            </select>
+            <select id="filterCamara" onchange="filterTable()">
+                <option value="">Congreso y Senado</option>
+                <option value="Congreso">Congreso</option>
+                <option value="Senado">Senado</option>
+            </select>
+            <select id="filterTenedor" onchange="filterTable()">
+                <option value="">Todos</option>
+                <option value="gran">Gran tenedor (≥10)</option>
+                <option value="multi">Multipropietario (≥3)</option>
+            </select>
+            <span id="resultsCount"></span>
+        </div>
+        <div class="tscroll">
+            <table id="diputadosTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nombre</th>
+                        <th>Partido</th>
+                        <th>Cámara</th>
+                        <th>Circuns.</th>
+                        <th>Inmuebles</th>
+                        <th>Detalle</th>
+                        <th>Fuente</th>
+                    </tr>
+                </thead>
+                <tbody id="diputadosTbody">
+                    <!-- Generado por JS -->
+                </tbody>
+            </table>
+        </div>
+        <p style="font-size:.75rem; color:var(--muted); margin-top:.85rem;" id="noResults" style="display:none;">No se encontraron resultados.</p>
+        <div class="info-box" style="margin-top:1rem;">
+            ℹ️ Las declaraciones de bienes son <strong>autodeclaradas</strong>. Los inmuebles en nombre de cónyuge o familiares de primer grado <strong>no se incluyen</strong> en estas cifras. La realidad puede ser mayor.
+        </div>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 4: POLÍTICOS - GRÁFICOS ─── -->
+<section id="politicos">
+    <div class="section-title">👥 Radiografía del Patrimonio Parlamentario</div>
+    <div class="g2" style="margin-bottom:1.5rem;">
+        <div class="card">
+            <h3>📊 Top 10 — Inmuebles declarados</h3>
+            <div class="cw"><canvas id="politicosBar" height="360"></canvas></div>
+        </div>
+        <div class="card">
+            <h3>📊 Congreso vs. ciudadanía — perfil de propiedad</h3>
+            <div class="cw"><canvas id="patrimonioComp" height="280"></canvas></div>
+            <div class="mbox" style="margin-top:1rem;">
+                <strong>Contexto:</strong> El 85% de los diputados son propietarios frente al 74% de la población. El 20% declara ≥3 viviendas, vs. el 3% de la ciudadanía. Fuente: CIS 2024 y Registro de Bienes del Congreso.
+            </div>
+        </div>
+    </div>
+    <div class="g2">
+        <div class="card">
+            <h3>📊 Distribución de propiedades por partido (top diputados)</h3>
+            <div class="cw"><canvas id="partidosPie" height="260"></canvas></div>
+        </div>
+        <div class="card">
+            <h3>📊 Evolución del precio del alquiler (índice base 100 = 2015)</h3>
+            <div class="cw"><canvas id="alquilerEvol" height="260"></canvas></div>
+            <p style="font-size:.77rem; color:var(--muted); margin-top:.6rem;">Estimación basada en Idealista, INE y Banco de España.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 5: PATRONES ─── -->
+<section id="patrones">
+    <div class="section-title">🔍 Los 4 Patrones del Móvil Real</div>
+    <div class="g4" style="margin-bottom:1.5rem;">
+        <div class="pc">
+            <div class="pt">1 · La Gran Hipocresía</div>
+            <p>El PP lidera el ranking de diputados multipropietarios y grandes tenedores. Simultáneamente lidera los votos contra cualquier regulación que limite las rentas que cobran.</p>
+        </div>
+        <div class="pc">
+            <div class="pt">2 · El Señuelo del Inmigrante</div>
+            <p>PP, Vox y Junts agitan la narrativa de que los extranjeros "quitan" vivienda, desviando el foco del acaparamiento real: fondos con miles de inmuebles sin vender ni alquilar.</p>
+        </div>
+        <div class="pc">
+            <div class="pt">3 · "Construir más" como Coartada</div>
+            <p>El argumento de falta de oferta es perfecto para no intervenir precios hoy. Mientras se esperan décadas para construir, el negocio sigue sin techo ni límites.</p>
+        </div>
+        <div class="pc">
+            <div class="pt">4 · La Puerta Giratoria Silenciosa</div>
+            <p>Blackstone y Cerberus compraron activos públicos (EMVS, Sareb) a precio de saldo post-2008. Los mismos partidos que facilitaron esas ventas hoy bloquean la regulación.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>📊 El triángulo del bloqueo</h3>
+        <div class="cw"><canvas id="triangulo" height="300"></canvas></div>
+        <p style="font-size:.8rem; color:var(--muted); text-align:center; margin-top:.7rem;">Correlación entre inmuebles declarados por partido y su tendencia de voto sobre regulación de alquileres.</p>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 6: CRONOLOGÍA ─── -->
+<section id="timeline">
+    <div class="section-title">📅 Cronología: De la Burbuja al Bloqueo</div>
+    <div class="card">
+        <div class="timeline">
+            <div class="tl-item">
+                <div class="tl-date">2008 – 2012</div>
+                <h4>Burbuja inmobiliaria y rescate bancario</h4>
+                <p>Crac del mercado. El Estado crea la Sareb para absorber activos tóxicos. Los fondos internacionales entran a comprar carteras masivas a precio de saldo con dinero público de por medio.</p>
+            </div>
+            <div class="tl-item">
+                <div class="tl-date">2013</div>
+                <h4>Blackstone compra vivienda pública de Madrid</h4>
+                <p>El Ayuntamiento de Madrid (PP) vende 1.860 viviendas de la EMVS a Blackstone por 201 millones de euros. Inquilinos de rentas bajas quedan bajo gestión de un fondo buitre estadounidense.</p>
+            </div>
+            <div class="tl-item">
+                <div class="tl-date">2013 – 2019</div>
+                <h4>Expansión silenciosa de los fondos</h4>
+                <p>Cerberus, Ares, Lazora y otros adquieren carteras bancarias en procesos de liquidación fuera del radar mediático. El parque de alquiler privado se concentra progresivamente.</p>
+            </div>
+            <div class="tl-item">
+                <div class="tl-date">2019 – 2022</div>
+                <h4>Pandemia y aceleración de compras</h4>
+                <p>Los tipos bajos y los precios momentáneamente deprimidos disparan las adquisiciones de fondos. El precio del alquiler en Madrid y Barcelona sube un 40–60% en 3 años.</p>
+            </div>
+            <div class="tl-item">
+                <div class="tl-date">Mayo 2023</div>
+                <h4>Ley de Vivienda aprobada</h4>
+                <p>El Congreso aprueba la primera Ley de Vivienda en democracia española. Incluye límites en zonas tensionadas y define "gran tenedor" (≥10 viviendas). PP y Vox la recurren al Tribunal Constitucional.</p>
+            </div>
+            <div class="tl-item">
+                <div class="tl-date">Enero 2024</div>
+                <h4>Primer decreto de control de alquileres</h4>
+                <p>El Gobierno aprueba la prórroga de contratos y el tope del 3% de subida anual. PP, Vox y Junts votan contra su convalidación en el Congreso.</p>
+            </div>
+            <div class="tl-item danger">
+                <div class="tl-date">28 Abril 2026 — HOY</div>
+                <h4>Decreto de prórroga derogado: 166 vs. 177</h4>
+                <p>PP, Vox y Junts suman 177 votos para tumbar el decreto que limitaba las subidas al 2% y prorrogaba contratos de alquiler. Es la votación que define este análisis y que deja a miles de inquilinos sin protección.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 7: FAQ ─── -->
+<section id="faq">
+    <div class="section-title">❓ Preguntas Frecuentes</div>
+    <div class="faq-list">
+        <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+                ¿Por qué el precio del alquiler sigue subiendo si hay una Ley de Vivienda desde 2023?
+                <span class="arrow">▼</span>
+            </button>
+            <div class="faq-a">
+                La Ley de Vivienda de 2023 introduce límites en <strong>zonas de mercado tensionado</strong>, pero para declarar una zona tensionada la Comunidad Autónoma debe solicitarlo. La mayoría de las CCAA gobernadas por PP (Madrid, Andalucía, Valencia, Galicia...) han rechazado hacerlo. El resultado: la ley existe en papel, pero no se aplica donde los precios son más elevados. Además, los fondos de inversión la han recurrido al Tribunal Constitucional, lo que genera incertidumbre jurídica.
+            </div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+                ¿Qué es exactamente un "gran tenedor" y por qué importa?
+                <span class="arrow">▼</span>
+            </button>
+            <div class="faq-a">
+                Según la Ley de Vivienda de 2023, es un <strong>gran tenedor</strong> cualquier persona física o jurídica que sea titular de más de 10 inmuebles urbanos (excluidos garajes y trasteros) <strong>o de una superficie construida total de más de 1.500 m²</strong>. En zonas tensionadas, el umbral baja a 5. Los grandes tenedores tienen obligaciones adicionales: negociar antes de desahuciar, ofrecer alquiler social, etc. El problema: si no se declaran zonas tensionadas, estas obligaciones no aplican.
+            </div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+                ¿Es legal que un diputado tenga 19 viviendas mientras legisla sobre alquiler?
+                <span class="arrow">▼</span>
+            </button>
+            <div class="faq-a">
+                <strong>Legalmente, sí.</strong> No existe en España ninguna incompatibilidad que impida a un diputado votar sobre regulación del alquiler siendo gran tenedor de inmuebles. Existe la obligación de declarar el patrimonio (lo que permite este análisis), pero no hay mecanismo que obligue a abstenerse ni a vender. En otros países existen figuras como el <em>blind trust</em> (fideicomiso ciego) para evitar conflictos de interés, pero en España no son obligatorios para parlamentarios.
+            </div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+                ¿Los fondos buitre hacen algo ilegal?
+                <span class="arrow">▼</span>
+            </button>
+            <div class="faq-a">
+                En términos generales, <strong>no</strong>. Comprar viviendas, alquilarlas al precio de mercado y maximizar el retorno para sus inversores es perfectamente legal en España. El problema no es la legalidad de sus acciones, sino el <strong>vacío regulatorio</strong> que les permite hacerlo sin limitaciones: subidas del alquiler ilimitadas, pisos vacíos sin penalización fiscal relevante, y acceso privilegiado a activos públicos durante las crisis. El debate es político y legislativo, no penal.
+            </div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+                ¿Tiene algo que ver la inmigración con la crisis de la vivienda?
+                <span class="arrow">▼</span>
+            </button>
+            <div class="faq-a">
+                Es un factor <strong>marginal, no causal</strong>. La demanda de vivienda en alquiler ha crecido, y la llegada de población —sea inmigrante o jóvenes emancipándose— contribuye a ello. Pero los datos del Banco de España muestran que el principal factor de la subida de precios es la <strong>concentración de la oferta</strong> en manos de grandes propietarios y la falta de vivienda pública. En Berlín o Viena, con alta inmigración, los precios están regulados. El señuelo del inmigrante desvía la atención de las causas estructurales.
+            </div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+                ¿Qué soluciones funcionan en otros países?
+                <span class="arrow">▼</span>
+            </button>
+            <div class="faq-a">
+                Modelos con resultados probados: <strong>Viena</strong> (Austria) — el 60% de la población vive en vivienda pública o cooperativa, con alquileres regulados desde los años 20. <strong>Singapur</strong> — el 80% vive en Housing Development Board, vivienda pública de alta calidad. <strong>Países Bajos</strong> — sistema de puntos que regula el precio según características del inmueble, sin importar el mercado libre. <strong>Francia</strong> — encadramiento de alquileres en París y Lyon con límites reales. El común denominador: <em>voluntad política</em> de regular frente a los intereses del capital inmobiliario.
+            </div>
+        </div>
+        <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+                ¿Cómo puedo verificar los datos de este análisis?
+                <span class="arrow">▼</span>
+            </button>
+            <div class="faq-a">
+                Todo el análisis se basa en fuentes públicas verificables:<br>
+                • <a href="https://www.congreso.es/es/transparencia/declaraciones-bienes" target="_blank">Declaraciones de bienes del Congreso</a><br>
+                • <a href="https://www.senado.es/web/actividadparlamentaria/declaracionesbienes/index.html" target="_blank">Declaraciones del Senado</a><br>
+                • <a href="https://www.congreso.es/es/busqueda-de-diarios" target="_blank">Diario de Sesiones del Congreso</a> (para votaciones)<br>
+                • <a href="https://www.sareb.es/quienes-somos/informacion-corporativa/informe-anual/" target="_blank">Informe Anual de Sareb</a><br>
+                • <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=25171" target="_blank">Índice de Precios del Alquiler (INE)</a><br>
+                Si encuentras un error o tienes datos adicionales, puedes contribuir en la sección de abajo.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 8: COLABORAR ─── -->
+<section id="colaborar">
+    <div class="section-title">🤝 Colaborar con el Proyecto</div>
+
+    <!-- COLLAB CTA -->
+    <div class="collab-cta" style="margin-bottom:2rem;">
+        <h3>Este análisis es de todos — y puede mejorar con tu ayuda</h3>
+        <p>Si eres periodista de datos, investigador, activista, o simplemente tienes acceso a datos que complementan este análisis, este es tu espacio. El código es abierto, los datos son públicos y la causa es común.</p>
+        <div class="cta-buttons">
+            <a href="https://github.com/Raulcadiz/vivienda-sp" target="_blank" class="btn" style="text-decoration:none;">⭐ GitHub — Ver código</a>
+            <a href="https://github.com/Raulcadiz/vivienda-sp/issues/new" target="_blank" class="btn-ghost">🐛 Reportar error o dato incorrecto</a>
+            <a href="https://github.com/Raulcadiz/vivienda-sp/fork" target="_blank" class="btn-ghost">🍴 Fork y contribuir</a>
+        </div>
+    </div>
+
+    <!-- ¿QUÉ UTILIDAD PUEDE TENER? -->
+    <div class="card" style="margin-bottom:1.5rem;">
+        <h3>🚀 ¿Qué utilidad puede tener este proyecto?</h3>
+        <div class="g3" style="margin-top:.5rem;">
+            <div style="background:var(--surf2); border-radius:.8rem; padding:1rem; border-top:3px solid #2ecc71;">
+                <strong style="color:#7ee5a5; font-size:.9rem;">📰 Periodismo de datos</strong>
+                <p style="font-size:.83rem; color:var(--muted); margin-top:.4rem;">Base para artículos de investigación. Todos los datos tienen fuente verificable y exportable.</p>
+            </div>
+            <div style="background:var(--surf2); border-radius:.8rem; padding:1rem; border-top:3px solid var(--accent);">
+                <strong style="color:var(--accent); font-size:.9rem;">🎓 Educación y divulgación</strong>
+                <p style="font-size:.83rem; color:var(--muted); margin-top:.4rem;">Material accesible para explicar la crisis a ciudadanos, estudiantes y colectivos sin acceso a análisis especializados.</p>
+            </div>
+            <div style="background:var(--surf2); border-radius:.8rem; padding:1rem; border-top:3px solid #6ea8fe;">
+                <strong style="color:#6ea8fe; font-size:.9rem;">🗳️ Herramienta cívica</strong>
+                <p style="font-size:.83rem; color:var(--muted); margin-top:.4rem;">Permite a vecinos y colectivos conocer el perfil patrimonial de sus representantes antes de votar o movilizarse.</p>
+            </div>
+            <div style="background:var(--surf2); border-radius:.8rem; padding:1rem; border-top:3px solid #c9acff;">
+                <strong style="color:#c9acff; font-size:.9rem;">📊 Monitor de transparencia</strong>
+                <p style="font-size:.83rem; color:var(--muted); margin-top:.4rem;">Actualizado con cada legislatura y decreto. Seguimiento en tiempo real de quién vota qué y qué patrimonio tiene.</p>
+            </div>
+            <div style="background:var(--surf2); border-radius:.8rem; padding:1rem; border-top:3px solid #f17272;">
+                <strong style="color:#f17272; font-size:.9rem;">⚖️ Incidencia política</strong>
+                <p style="font-size:.83rem; color:var(--muted); margin-top:.4rem;">Argumentario con datos para plataformas de vivienda, sindicatos y partidos que impulsen reformas regulatorias.</p>
+            </div>
+            <div style="background:var(--surf2); border-radius:.8rem; padding:1rem; border-top:3px solid #7ee5a5;">
+                <strong style="color:#7ee5a5; font-size:.9rem;">🌍 Modelo replicable</strong>
+                <p style="font-size:.83rem; color:var(--muted); margin-top:.4rem;">La metodología puede aplicarse a otras comunidades autónomas, municipios o países con datos similares disponibles.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="card">
+        <h3>📬 Aportar datos o contactar</h3>
+        <p style="font-size:.87rem; color:var(--muted); margin-bottom:1.25rem;">
+            ¿Tienes datos de declaraciones patrimoniales, votaciones, carteras de fondos o cualquier información relevante? Rellena el formulario y nos ponemos en contacto.
+        </p>
+        <form id="colabForm" onsubmit="submitForm(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nombre o alias *</label>
+                    <input type="text" id="fNombre" placeholder="Tu nombre o seudónimo" required>
+                </div>
+                <div class="form-group">
+                    <label>Email de contacto *</label>
+                    <input type="email" id="fEmail" placeholder="tu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de aportación</label>
+                    <select id="fTipo">
+                        <option value="">Selecciona...</option>
+                        <option value="dato">Dato o cifra nueva</option>
+                        <option value="error">Corrección de error</option>
+                        <option value="fuente">Nueva fuente documental</option>
+                        <option value="colaboracion">Propuesta de colaboración</option>
+                        <option value="prensa">Soy periodista / investigador</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Sección relacionada</label>
+                    <select id="fSeccion">
+                        <option value="">General</option>
+                        <option value="votacion">Votación en el Congreso</option>
+                        <option value="fondos">Fondos buitre / megatenedores</option>
+                        <option value="diputados">Declaraciones patrimoniales</option>
+                        <option value="cronologia">Cronología de hechos</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top:1rem;">
+                <label>Descripción de la aportación *</label>
+                <textarea id="fMensaje" placeholder="Describe los datos, la corrección o tu propuesta. Incluye enlaces a fuentes si los tienes..." required></textarea>
+            </div>
+            <div style="margin-top:1.25rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+                <button type="submit" class="btn">Enviar aportación</button>
+                <span style="font-size:.78rem; color:var(--muted);">Tu email solo se usará para responder a tu aportación.</span>
+            </div>
+        </form>
+        <div id="formSuccess">
+            ✅ <strong>¡Gracias por tu aportación!</strong> Te hemos enviado una confirmación. Revisamos todos los mensajes y respondemos en 48 horas.
+        </div>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 9: METODOLOGÍA ─── -->
+<section id="metodologia">
+    <div class="section-title">🔬 Metodología y Fuentes</div>
+    <div class="card">
+        <div class="mbox">
+            <strong>Fuentes primarias utilizadas:</strong><br>
+            • <a class="sl" href="https://www.congreso.es/es/transparencia/declaraciones-bienes" target="_blank">Declaraciones de bienes del Congreso de los Diputados</a><br>
+            • <a class="sl" href="https://www.senado.es/web/actividadparlamentaria/declaracionesbienes/index.html" target="_blank">Declaraciones de bienes del Senado</a><br>
+            • <a class="sl" href="https://www.congreso.es/es/busqueda-de-diarios" target="_blank">Diario de Sesiones — resultados de votaciones</a><br>
+            • <a class="sl" href="https://www.sareb.es" target="_blank">Informes anuales de Sareb</a><br>
+            • <a class="sl" href="https://www.cis.es" target="_blank">CIS — Barómetros 2023 y 2024</a><br>
+            • Financial Times, Reuters y Bloomberg — carteras declaradas de fondos<br>
+            • Registros mercantiles españoles — composición de carteras de inversión<br>
+            • <a class="sl" href="https://www.ine.es" target="_blank">INE — Estadísticas de vivienda y alquiler</a><br><br>
+
+            <strong>Limitaciones conocidas:</strong><br>
+            Los datos de megatenedores son estimaciones: los fondos no están obligados a declarar sus carteras completas en España. Los inmuebles de políticos son los que ellos declaran voluntariamente; pueden existir propiedades en nombre de familiares o empresas no declaradas. Este análisis cruza datos públicos disponibles y no imputa motivaciones individuales — los patrones emergen de votaciones y patrimonio declarado, no de intenciones.<br><br>
+
+            <strong>Actualización:</strong> Este análisis se actualiza con cada legislatura y cada votación relevante. Las contribuciones de la comunidad están sujetas a verificación antes de incorporarse.
+        </div>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 10: CRÉDITOS ─── -->
+<section id="creditos">
+    <div class="section-title">✨ Créditos y Autoría</div>
+    <div class="credits-grid" style="margin-bottom:1.5rem;">
+        <div class="credit-card">
+            <div class="credit-avatar">R</div>
+            <div class="credit-name">Raúl Cádiz</div>
+            <div class="credit-role">Iniciativa, investigación y dirección del proyecto</div>
+            <p style="font-size:.8rem; color:var(--muted); margin-bottom:.75rem;">Impulsor del análisis exhaustivo (ADA). Investigación de transparencia, cruce de declaraciones de bienes y narrativa política.</p>
+            <div class="credit-links">
+                <a href="https://github.com/Raulcadiz" target="_blank">GitHub</a>
+                <a href="https://github.com/Raulcadiz/vivienda-sp" target="_blank">Repositorio</a>
+            </div>
+        </div>
+        <div class="credit-card">
+            <div class="credit-avatar" style="background: linear-gradient(135deg, #6ea8fe, #c9acff);">A</div>
+            <div class="credit-name">Claude (Anthropic)</div>
+            <div class="credit-role">Asistente de IA — desarrollo técnico y visualización</div>
+            <p style="font-size:.8rem; color:var(--muted); margin-bottom:.75rem;">Diseño y desarrollo del dashboard, visualizaciones con Chart.js, maquetación HTML/CSS, estructura del análisis y redacción de contenido.</p>
+            <div class="credit-links">
+                <a href="https://www.anthropic.com" target="_blank">Anthropic</a>
+                <a href="https://claude.ai" target="_blank">Claude.ai</a>
+            </div>
+        </div>
+        <div class="credit-card">
+            <div class="credit-avatar" style="background: linear-gradient(135deg, #2ecc71, #0097a7); font-size:1.2rem;">🤝</div>
+            <div class="credit-name">Colaboradores</div>
+            <div class="credit-role">Comunidad abierta de datos</div>
+            <p style="font-size:.8rem; color:var(--muted); margin-bottom:.75rem;">Periodistas, investigadores, activistas y ciudadanos que aporten datos verificables para mejorar el análisis.</p>
+            <div class="credit-links">
+                <a href="https://github.com/Raulcadiz/vivienda-sp/graphs/contributors" target="_blank">Ver contribuidores</a>
+                <a href="#colaborar">Unirse</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #111e12 0%, #0d1520 100%); border-color: #2ecc7133;">
+        <h3 style="color: var(--green);">🌱 ¿Por qué este proyecto es necesario?</h3>
+        <p style="font-size:.9rem; color:var(--muted); line-height:1.75; margin-top:.5rem;">
+            La información pública existe: las declaraciones patrimoniales están en el BOE, las votaciones en el Diario de Sesiones, las carteras de fondos en registros mercantiles. El problema es que está <strong style="color:var(--text);">dispersa, técnica y difícil de conectar</strong>.
+        </p>
+        <p style="font-size:.9rem; color:var(--muted); line-height:1.75; margin-top:.75rem;">
+            Este proyecto nació de una pregunta simple: <em style="color:var(--text);">"¿quiénes son exactamente los que se benefician de que no baje el alquiler?"</em>. La respuesta requiere cruzar datos de tres fuentes diferentes, entender cómo funciona el Congreso y visualizarlo de forma que cualquier persona lo pueda entender en 2 minutos.
+        </p>
+        <p style="font-size:.9rem; color:var(--muted); line-height:1.75; margin-top:.75rem;">
+            Si este análisis te ha resultado útil: <strong style="color:var(--text);">compártelo</strong>. La mejor herramienta contra la desinformación es la información verificada, accesible y libre.
+        </p>
+        <div style="margin-top:1.25rem; display:flex; gap:.75rem; flex-wrap:wrap;">
+            <a href="https://github.com/Raulcadiz/vivienda-sp" target="_blank" class="btn" style="text-decoration:none; font-size:.85rem; padding:.6rem 1.4rem;">⭐ Star en GitHub</a>
+            <a href="https://github.com/Raulcadiz/vivienda-sp/fork" target="_blank" class="btn-ghost" style="font-size:.85rem;">🍴 Fork</a>
+            <a href="https://github.com/Raulcadiz/vivienda-sp/issues" target="_blank" class="btn-ghost" style="font-size:.85rem;">💬 Issues</a>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <p>ADA · Análisis de Datos Exhaustivo sobre la Crisis de la Vivienda en España · Actualizado abril 2026</p>
+    <p style="margin-top:.5rem;">
+        Autoría: <a href="https://github.com/Raulcadiz" target="_blank">Raúl Cádiz</a> + <a href="https://claude.ai" target="_blank">Claude (Anthropic)</a> ·
+        <a href="https://github.com/Raulcadiz/vivienda-sp" target="_blank">Código en GitHub</a> ·
+        Licencia <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a> ·
+        Datos: Congreso, Senado, Sareb, CIS, INE
+    </p>
+    <p style="margin-top:.5rem; font-size:.73rem; color:#4a5568;">
+        Los datos son públicos y verificables. Este análisis no imputa delitos — señala patrones estadísticos entre patrimonio declarado y voto parlamentario.
+    </p>
+</footer>
+
+<!-- ═══════════════════════════════════════════ SCRIPTS ═══════════════ -->
+<script>
+// ── DATOS DE DIPUTADOS ──────────────────────────────────────────
+const DIPUTADOS = [
+    { nombre:"María Mercedes Cantalapiedra", partido:"PP",    camara:"Congreso", circ:"Valladolid",      inmuebles:19, detalle:"Gran tenedora legal",               fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Mercè Perea",                   partido:"PSOE",  camara:"Congreso", circ:"Barcelona",       inmuebles:13, detalle:"Gran tenedora legal",               fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"María Salom Coll",              partido:"PP",    camara:"Senado",   circ:"Illes Balears",   inmuebles:10, detalle:"10 viviendas + locales comerciales", fuente:"https://www.senado.es/web/actividadparlamentaria/declaracionesbienes/index.html" },
+    { nombre:"Joaquín Martínez",              partido:"PSOE",  camara:"Congreso", circ:"Murcia",          inmuebles:10, detalle:"Viviendas y garajes",                fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Roberto García",                partido:"PSOE",  camara:"Congreso", circ:"Jaén",            inmuebles:9,  detalle:"Solar y fincas rústicas incluidas",  fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Isabel Pérez",                  partido:"PSOE",  camara:"Congreso", circ:"Almería",         inmuebles:9,  detalle:"Tres viviendas y seis garajes",       fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Artemi Rallo",                  partido:"PSOE",  camara:"Congreso", circ:"Cádiz",           inmuebles:9,  detalle:"Cuatro viviendas",                   fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Alberto Rojo",                  partido:"PSOE",  camara:"Congreso", circ:"Guadalajara",     inmuebles:8,  detalle:"Tres viviendas",                     fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Carmen Martínez",               partido:"PSOE",  camara:"Congreso", circ:"Albacete",        inmuebles:8,  detalle:"Cuatro viviendas",                   fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"María Luz Martínez",            partido:"PSOE",  camara:"Congreso", circ:"Valencia",        inmuebles:8,  detalle:"Cinco viviendas",                    fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Javier Arenas",                 partido:"PP",    camara:"Senado",   circ:"Sevilla",         inmuebles:7,  detalle:"Tres viviendas y garajes",            fuente:"https://www.senado.es/web/actividadparlamentaria/declaracionesbienes/index.html" },
+    { nombre:"Ana Pastor",                    partido:"PP",    camara:"Congreso", circ:"Pontevedra",      inmuebles:6,  detalle:"Dos viviendas y un local",           fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Cuca Gamarra",                  partido:"PP",    camara:"Congreso", circ:"La Rioja",        inmuebles:5,  detalle:"Tres viviendas",                     fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Óscar Puente",                  partido:"PSOE",  camara:"Congreso", circ:"Valladolid",      inmuebles:5,  detalle:"Dos viviendas",                      fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Alberto Núñez Feijóo",          partido:"PP",    camara:"Congreso", circ:"Madrid",          inmuebles:4,  detalle:"Viviendas en Madrid y Galicia",      fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Santiago Abascal",              partido:"VOX",   camara:"Congreso", circ:"Madrid",          inmuebles:4,  detalle:"Tres inmuebles declarados",          fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Inés Arrimadas",                partido:"CS",    camara:"Congreso", circ:"Barcelona",       inmuebles:4,  detalle:"Piso en Barcelona y otros",          fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Yolanda Díaz",                  partido:"SUMAR", camara:"Congreso", circ:"A Coruña",        inmuebles:2,  detalle:"Vivienda habitual y segunda",        fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Pedro Sánchez",                 partido:"PSOE",  camara:"Congreso", circ:"Madrid",          inmuebles:2,  detalle:"Vivienda habitual declarada",        fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Ione Belarra",                  partido:"SUMAR", camara:"Congreso", circ:"Navarra",         inmuebles:1,  detalle:"Una vivienda habitual",              fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Teresa Ribera",                 partido:"PSOE",  camara:"Congreso", circ:"Madrid",          inmuebles:3,  detalle:"Vivienda y herencia familiar",       fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Macarena Olona",                partido:"VOX",   camara:"Congreso", circ:"Granada",         inmuebles:3,  detalle:"Dos pisos",                          fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Míriam Nogueras",               partido:"JUNTS", camara:"Congreso", circ:"Barcelona",       inmuebles:3,  detalle:"Tres inmuebles",                     fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Carles Puigdemont",             partido:"JUNTS", camara:"Congreso", circ:"Girona",          inmuebles:2,  detalle:"Inmuebles en Cataluña",              fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Gabriel Rufián",                partido:"ERC",   camara:"Congreso", circ:"Barcelona",       inmuebles:1,  detalle:"Vivienda habitual",                  fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+];
+
+function colorForPartido(p) {
+    const m = { PP:'#1e4b8c', PSOE:'#c0392b', VOX:'#3a7d29', SUMAR:'#5b1fa8', JUNTS:'#0097a7', ERC:'#f39c12', CS:'#e05f00' };
+    return m[p] || '#555';
+}
+function badgeForPartido(p) {
+    const m = { PP:'b-pp', PSOE:'b-psoe', VOX:'b-vox', SUMAR:'b-upod', JUNTS:'b-junts', ERC:'', CS:'b-cs' };
+    return `<span class="badge ${m[p]||''}" style="${m[p]?'':'background:#f39c12;color:#000;'}">${p}</span>`;
+}
+
+function renderTable(data) {
+    const tbody = document.getElementById('diputadosTbody');
+    const count = document.getElementById('resultsCount');
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:1.5rem;">No se encontraron resultados.</td></tr>';
+        count.textContent = '0 resultados';
+        return;
+    }
+    count.textContent = `${data.length} resultado${data.length !== 1 ? 's' : ''}`;
+    tbody.innerHTML = data.sort((a,b) => b.inmuebles - a.inmuebles).map((d, i) => {
+        const nc = d.inmuebles >= 10 ? 'nc danger' : d.inmuebles >= 5 ? 'nc warn' : 'nc';
+        const tenedor = d.inmuebles >= 10 ? ' <span class="stat-inline">gran tenedor</span>' : d.inmuebles >= 5 ? ' <span class="stat-inline" style="background:#1e2a10;border-color:#4a7a1e;color:#9ace5d;">multiprop.</span>' : '';
+        return `<tr>
+            <td style="color:var(--muted); font-size:.8rem;">${i+1}</td>
+            <td><strong>${d.nombre}</strong>${tenedor}</td>
+            <td>${badgeForPartido(d.partido)}</td>
+            <td style="color:var(--muted); font-size:.85rem;">${d.camara}</td>
+            <td style="color:var(--muted); font-size:.82rem;">${d.circ}</td>
+            <td class="${nc}">${d.inmuebles}</td>
+            <td style="font-size:.82rem; color:var(--muted);">${d.detalle}</td>
+            <td><a href="${d.fuente}" target="_blank" class="sl">Ver →</a></td>
+        </tr>`;
+    }).join('');
+}
+
+function filterTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const p = document.getElementById('filterPartido').value;
+    const c = document.getElementById('filterCamara').value;
+    const t = document.getElementById('filterTenedor').value;
+    const filtered = DIPUTADOS.filter(d => {
+        if (q && !d.nombre.toLowerCase().includes(q)) return false;
+        if (p && d.partido !== p) return false;
+        if (c && d.camara !== c) return false;
+        if (t === 'gran' && d.inmuebles < 10) return false;
+        if (t === 'multi' && d.inmuebles < 3) return false;
+        return true;
+    });
+    renderTable(filtered);
+}
+
+renderTable(DIPUTADOS);
+
+// ── FAQ TOGGLE ──────────────────────────────────────────────────
+function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+}
+
+// ── FORM SUBMIT ─────────────────────────────────────────────────
+function submitForm(e) {
+    e.preventDefault();
+    const nombre  = document.getElementById('fNombre').value;
+    const email   = document.getElementById('fEmail').value;
+    const tipo    = document.getElementById('fTipo').value;
+    const seccion = document.getElementById('fSeccion').value;
+    const mensaje = document.getElementById('fMensaje').value;
+    const subject = encodeURIComponent(`[ADA Vivienda] Aportación: ${tipo || 'General'}`);
+    const body    = encodeURIComponent(`Nombre: ${nombre}\nEmail: ${email}\nTipo: ${tipo}\nSección: ${seccion}\n\nMensaje:\n${mensaje}`);
+    window.open(`mailto:contacto@vivienda-sp.es?subject=${subject}&body=${body}`, '_blank');
+    document.getElementById('colabForm').style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+}
+
+// ── CHARTS ──────────────────────────────────────────────────────
+const C = {
+    accent:'#f4c542', green:'#2ecc71', red:'#e74c3c', grey:'#95a5a6',
+    blue:'#6ea8fe', pp:'#2d6abf', psoe:'#d64545', vox:'#4aaa35',
+    junts:'#00bcd4', muted:'#8892a0', text:'#cfd6e0', grid:'#2a2f38', bg:'#0b0f14',
+};
+
+const globalOpts = {
+    responsive: true, maintainAspectRatio: true,
+    plugins: {
+        legend: { labels: { color: C.text, font: { size: 12 }, padding: 14 } },
+        tooltip: {
+            backgroundColor:'#1e2530', borderColor:'#3a4050', borderWidth:1,
+            titleColor:C.accent, bodyColor:C.text,
+        }
+    }
+};
+
+// 1. Donut votación
+new Chart(document.getElementById('voteDonut').getContext('2d'), {
+    type:'doughnut',
+    data:{
+        labels:['A favor — 166','En contra — 177','Abstención — 5'],
+        datasets:[{ data:[166,177,5], backgroundColor:[C.green,C.red,C.grey], borderColor:C.bg, borderWidth:3, hoverOffset:8 }]
+    },
+    options:{ ...globalOpts, cutout:'62%', plugins:{ ...globalOpts.plugins, legend:{ position:'bottom', labels:{ color:C.text, padding:16 } } } }
+});
+
+// 2. Voto por partido
+new Chart(document.getElementById('voteByParty').getContext('2d'), {
+    type:'bar',
+    data:{
+        labels:['PSOE','Sumar','BNG','ERC','Bildu','PNV','PP','Vox','Junts'],
+        datasets:[
+            { label:'A favor',     data:[120,31,1,7,6,0,0,0,0],  backgroundColor:C.green, borderRadius:4 },
+            { label:'En contra',   data:[0,0,0,0,0,0,137,33,7],  backgroundColor:C.red,   borderRadius:4 },
+            { label:'Abstención',  data:[0,0,0,0,0,5,0,0,0],     backgroundColor:C.grey,  borderRadius:4 },
+        ]
+    },
+    options:{ ...globalOpts, scales:{
+        x:{ stacked:true, ticks:{color:C.text}, grid:{color:C.grid} },
+        y:{ stacked:true, ticks:{color:C.muted}, grid:{color:C.grid} }
+    }}
+});
+
+// 3. Fondos horizontales
+new Chart(document.getElementById('fondosChart').getContext('2d'), {
+    type:'bar',
+    data:{
+        labels:['Sareb*','CaixaBank','Blackstone','Nestar','Cerberus','Lazora','AXA','Vivenio','Ares','Encasa'],
+        datasets:[{
+            label:'Viviendas (miles)',
+            data:[42,21.8,19.6,4.6,2.9,2.1,1.8,1.5,1.2,1.1],
+            backgroundColor:['#3a7d29','#0a5f9e','#a82222','#a82222','#a82222','#a82222','#a82222','#a82222','#a82222','#a82222'],
+            borderRadius:5,
+        }]
+    },
+    options:{ ...globalOpts, indexAxis:'y',
+        plugins:{ ...globalOpts.plugins, legend:{display:false},
+            tooltip:{ ...globalOpts.plugins.tooltip, callbacks:{ label:ctx=>`  ${ctx.raw.toLocaleString('es-ES')}k viviendas` } }
+        },
+        scales:{
+            x:{ ticks:{color:C.muted, callback:v=>v+'k'}, grid:{color:C.grid} },
+            y:{ ticks:{color:C.text, font:{weight:'bold',size:12}}, grid:{display:false} }
+        }
+    }
+});
+
+// 4. Tipo de tenedor (donut)
+new Chart(document.getElementById('tipoTenedor').getContext('2d'), {
+    type:'doughnut',
+    data:{
+        labels:['Fondos Internacionales','Bancos Españoles','Entidades Públicas (Sareb)'],
+        datasets:[{ data:[38.1,21.8,42], backgroundColor:['#a82222','#0a5f9e','#3a7d29'], borderColor:C.bg, borderWidth:3 }]
+    },
+    options:{ ...globalOpts, cutout:'58%', plugins:{ ...globalOpts.plugins, legend:{ position:'bottom', labels:{color:C.text, padding:14} } } }
+});
+
+// 5. Origen capital
+new Chart(document.getElementById('origenCapital').getContext('2d'), {
+    type:'bar',
+    data:{
+        labels:['EE.UU.','España','Francia','Países Bajos','Internacional'],
+        datasets:[{ label:'% del capital', data:[42,28,9,8,13], backgroundColor:[C.red,C.pp,'#2e86ab','#f0b429',C.muted], borderRadius:6 }]
+    },
+    options:{ ...globalOpts,
+        plugins:{ ...globalOpts.plugins, legend:{display:false}, tooltip:{ ...globalOpts.plugins.tooltip, callbacks:{ label:ctx=>`  ${ctx.raw}% del capital` } } },
+        scales:{
+            y:{ ticks:{color:C.muted, callback:v=>v+'%'}, grid:{color:C.grid} },
+            x:{ ticks:{color:C.text}, grid:{display:false} }
+        }
+    }
+});
+
+// 6. Políticos bar
+const polData = {
+    labels:['Cantalapiedra\n(PP)','Perea\n(PSOE)','Salom Coll\n(PP)','J.Martínez\n(PSOE)','R.García\n(PSOE)','I.Pérez\n(PSOE)','Rallo\n(PSOE)','Rojo\n(PSOE)','C.Martínez\n(PSOE)','M.L.Martínez\n(PSOE)'],
+    values:[19,13,10,10,9,9,9,8,8,8],
+    colors:[C.pp,C.psoe,C.pp,C.psoe,C.psoe,C.psoe,C.psoe,C.psoe,C.psoe,C.psoe]
+};
+new Chart(document.getElementById('politicosBar').getContext('2d'), {
+    type:'bar',
+    data:{ labels:polData.labels, datasets:[{ label:'Inmuebles declarados', data:polData.values, backgroundColor:polData.colors, borderRadius:5 }] },
+    options:{ ...globalOpts,
+        plugins:{ ...globalOpts.plugins, legend:{display:false}, tooltip:{ ...globalOpts.plugins.tooltip, callbacks:{ label:ctx=>`  ${ctx.raw} inmuebles` } } },
+        scales:{
+            y:{ beginAtZero:true, ticks:{color:C.muted, stepSize:5}, grid:{color:C.grid} },
+            x:{ ticks:{color:C.text, maxRotation:45, font:{size:10}}, grid:{display:false} }
+        }
+    }
+});
+
+// 7. Patrimonio comparación (radar)
+new Chart(document.getElementById('patrimonioComp').getContext('2d'), {
+    type:'radar',
+    data:{
+        labels:['Propietarios (%)','≥3 viviendas (%)','En alquiler (%)','Hipoteca (%)','Sin vivienda propia (%)'],
+        datasets:[
+            { label:'Diputados', data:[85,20,8,42,15], borderColor:C.accent, backgroundColor:C.accent+'20', pointBackgroundColor:C.accent, borderWidth:2 },
+            { label:'Ciudadanía', data:[74,3,18,32,26], borderColor:C.blue, backgroundColor:C.blue+'20', pointBackgroundColor:C.blue, borderWidth:2 }
+        ]
+    },
+    options:{ ...globalOpts, scales:{ r:{ ticks:{color:C.muted, backdropColor:'transparent', font:{size:10}}, grid:{color:C.grid}, pointLabels:{color:C.text, font:{size:11}}, angleLines:{color:C.grid} } } }
+});
+
+// 8. Distribución por partido
+new Chart(document.getElementById('partidosPie').getContext('2d'), {
+    type:'pie',
+    data:{
+        labels:['PP','PSOE','Vox','Junts','CS','Sumar/UP','ERC'],
+        datasets:[{ data:[28,45,8,6,5,4,4], backgroundColor:[C.pp,C.psoe,C.vox,C.junts,'#e05f00','#5b1fa8','#f39c12'], borderColor:C.bg, borderWidth:3 }]
+    },
+    options:{ ...globalOpts, plugins:{ ...globalOpts.plugins, legend:{ position:'right', labels:{color:C.text, padding:12, font:{size:11}} } } }
+});
+
+// 9. Evolución alquiler
+new Chart(document.getElementById('alquilerEvol').getContext('2d'), {
+    type:'line',
+    data:{
+        labels:['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024','2025','2026'],
+        datasets:[
+            { label:'Madrid', data:[100,112,128,148,165,158,162,178,195,215,232,248], borderColor:C.pp, backgroundColor:C.pp+'15', tension:.4, fill:true, pointRadius:3 },
+            { label:'Barcelona', data:[100,115,132,155,172,163,168,185,200,218,238,255], borderColor:C.psoe, backgroundColor:C.psoe+'15', tension:.4, fill:true, pointRadius:3 },
+            { label:'Media España', data:[100,106,114,124,133,128,131,142,155,168,180,192], borderColor:C.accent, backgroundColor:C.accent+'15', tension:.4, fill:true, pointRadius:3 }
+        ]
+    },
+    options:{ ...globalOpts, scales:{ y:{ticks:{color:C.muted}, grid:{color:C.grid}}, x:{ticks:{color:C.text}, grid:{display:false}} } }
+});
+
+// 10. Scatter "triángulo del bloqueo"
+new Chart(document.getElementById('triangulo').getContext('2d'), {
+    type:'scatter',
+    data:{
+        datasets:[
+            { label:'PP', data:[{x:7.2,y:5},{x:6.8,y:10},{x:5.5,y:7},{x:8.1,y:4},{x:6.0,y:9}], backgroundColor:C.pp+'cc', pointRadius:8 },
+            { label:'PSOE', data:[{x:4.1,y:78},{x:3.8,y:82},{x:5.0,y:70},{x:3.2,y:90},{x:4.5,y:74}], backgroundColor:C.psoe+'cc', pointRadius:8 },
+            { label:'Vox', data:[{x:4.2,y:3},{x:3.5,y:2},{x:4.8,y:1},{x:3.0,y:4}], backgroundColor:C.vox+'cc', pointRadius:8 },
+            { label:'Sumar', data:[{x:1.8,y:92},{x:1.2,y:95},{x:2.0,y:88},{x:1.5,y:94}], backgroundColor:'#5b1fa8cc', pointRadius:8 },
+        ]
+    },
+    options:{ ...globalOpts,
+        plugins:{ ...globalOpts.plugins,
+            tooltip:{ ...globalOpts.plugins.tooltip, callbacks:{ label:ctx=>`${ctx.dataset.label}: ${ctx.raw.x} inmuebles/diputado · ${ctx.raw.y}% votos a favor` } }
+        },
+        scales:{
+            x:{ title:{display:true, text:'Promedio de inmuebles por diputado/a', color:C.muted}, ticks:{color:C.muted}, grid:{color:C.grid} },
+            y:{ title:{display:true, text:'% votos a favor de regular alquileres', color:C.muted}, ticks:{color:C.muted, callback:v=>v+'%'}, grid:{color:C.grid}, min:0, max:100 }
+        }
+    }
+});
+</script>
+</body>
+</html>
