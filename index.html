@@ -6,6 +6,8 @@
     <title>ADA · El Móvil Real de la Vivienda en España</title>
     <meta name="description" content="Análisis de datos exhaustivo sobre la crisis de la vivienda en España: fondos buitre, políticos multipropietarios, votaciones en el Congreso y cronología.">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -25,6 +27,9 @@
             --psoe:    #c0392b;
             --vox:     #3a7d29;
             --junts:   #0097a7;
+            --cloaca-bg:     #0d1117;
+            --cloaca-border: #1f6feb30;
+            --cloaca-accent: #58a6ff;
         }
 
         html { scroll-behavior: smooth; }
@@ -209,6 +214,146 @@
         .faq-a a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted #6ea8fe44; }
         .faq-a strong { color: var(--text); }
 
+        /* ─── MAPA LEAFLET ─── */
+        #mapaZT { height: 460px; border-radius: .85rem; overflow: hidden; z-index: 1; }
+        .leaflet-popup-content-wrapper {
+            background: #151a21; color: var(--text);
+            border: 1px solid #2a2f38; border-radius: .65rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,.5);
+        }
+        .leaflet-popup-tip { background: #151a21; }
+        .leaflet-popup-close-button { color: var(--muted) !important; font-size: 1rem !important; }
+        .leaflet-popup-close-button:hover { color: var(--accent) !important; }
+        .mapa-popup h4 { font-size: .92rem; font-weight: 700; color: #fff; margin-bottom: .3rem; }
+        .mapa-popup .mp-partido { font-size: .75rem; color: var(--muted); margin-bottom: .55rem; }
+        .mapa-popup .mp-status {
+            display: inline-block; font-size: .72rem; font-weight: 700;
+            padding: .2rem .6rem; border-radius: .3rem; margin-bottom: .55rem;
+        }
+        .mapa-popup .mp-nota { font-size: .82rem; color: var(--muted); line-height: 1.55; max-width: 220px; }
+        .mapa-legend {
+            display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem;
+        }
+        .mapa-legend-item {
+            display: flex; align-items: center; gap: .4rem;
+            font-size: .78rem; color: var(--muted);
+        }
+        .mapa-legend-dot {
+            width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+        }
+        .mapa-canarias {
+            margin-top: .85rem; padding: .6rem 1rem;
+            background: var(--surf2); border-radius: .5rem; border: 1px solid var(--border);
+            font-size: .82rem; color: var(--muted);
+        }
+
+        /* ─── PANEL FICHA DE FONDO ─── */
+        .fondo-overlay {
+            display: none; position: fixed; inset: 0; z-index: 900;
+            background: rgba(0,0,0,.55); backdrop-filter: blur(3px);
+        }
+        .fondo-overlay.open { display: block; }
+        .fondo-panel {
+            position: fixed; top: 0; right: 0; z-index: 901;
+            width: min(460px, 100vw); height: 100vh;
+            background: #0d1117; border-left: 1px solid #1f6feb40;
+            overflow-y: auto; padding: 2rem 1.75rem 3rem;
+            transform: translateX(100%);
+            transition: transform .3s cubic-bezier(.4,0,.2,1);
+        }
+        .fondo-panel.open { transform: translateX(0); }
+        .fondo-panel-close {
+            position: absolute; top: 1rem; right: 1.25rem;
+            background: none; border: none; color: var(--muted);
+            font-size: 1.4rem; cursor: pointer; line-height: 1;
+            padding: .2rem .5rem; border-radius: .3rem;
+            transition: color .15s, background .15s;
+        }
+        .fondo-panel-close:hover { color: var(--text); background: #ffffff12; }
+        .fondo-avatar {
+            width: 52px; height: 52px; border-radius: .75rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: 900; margin-bottom: 1rem;
+            border: 1px solid #ffffff18;
+        }
+        .fondo-panel h2 { font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: .3rem; }
+        .fondo-panel .fp-meta { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .fp-tag {
+            font-size: .72rem; font-weight: 700; padding: .2rem .65rem;
+            border-radius: .3rem; background: #1f6feb22; border: 1px solid #1f6feb40; color: #58a6ff;
+        }
+        .fp-tag.warn { background: #c0392b22; border-color: #c0392b40; color: #f17272; }
+        .fp-tag.pub  { background: #2ecc7122; border-color: #2ecc7140; color: #7ee5a5; }
+        .fp-section { margin-bottom: 1.4rem; }
+        .fp-section h3 {
+            font-size: .78rem; font-weight: 700; letter-spacing: 1.2px;
+            text-transform: uppercase; color: var(--muted);
+            margin-bottom: .65rem; padding-bottom: .4rem;
+            border-bottom: 1px solid #ffffff10;
+        }
+        .fp-section p { font-size: .875rem; color: var(--muted); line-height: 1.7; }
+        .fp-section ul { list-style: none; padding: 0; }
+        .fp-section ul li {
+            font-size: .855rem; color: var(--muted); line-height: 1.65;
+            padding: .35rem 0; border-bottom: 1px solid #ffffff07;
+            padding-left: 1rem; position: relative;
+        }
+        .fp-section ul li::before { content: '·'; position: absolute; left: 0; color: #58a6ff; }
+        .fp-section ul li strong { color: var(--text); }
+        .fp-sources { display: flex; flex-direction: column; gap: .5rem; }
+        .fp-sources a {
+            font-size: .82rem; color: #58a6ff; text-decoration: none;
+            padding: .4rem .75rem; border-radius: .4rem;
+            border: 1px solid #1f6feb30; background: #1f6feb0d;
+            transition: background .15s, border-color .15s;
+        }
+        .fp-sources a:hover { background: #1f6feb22; border-color: #58a6ff; }
+        .fondo-link {
+            cursor: pointer; color: var(--blue); background: none; border: none;
+            font-size: inherit; font-weight: 700; font-family: inherit; padding: 0;
+            text-decoration: underline; text-decoration-style: dotted;
+            text-underline-offset: 3px; text-decoration-color: #6ea8fe55;
+            transition: color .15s;
+        }
+        .fondo-link:hover { color: var(--accent); }
+
+        /* ─── CLOACAS ACCORDION ─── */
+        .cloaca-list { display: flex; flex-direction: column; gap: .75rem; }
+        .cloaca-item {
+            background: var(--cloaca-bg); border: 1px solid var(--cloaca-border);
+            border-radius: .9rem; overflow: hidden;
+        }
+        .cloaca-q {
+            width: 100%; background: none; border: none; color: var(--text);
+            font-size: .95rem; font-weight: 600; padding: 1rem 1.25rem;
+            text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        }
+        .cloaca-q:hover { color: var(--cloaca-accent); }
+        .cloaca-q .arrow { font-size: .75rem; transition: transform .25s; color: var(--cloaca-accent); flex-shrink: 0; }
+        .cloaca-item.open .cloaca-q .arrow { transform: rotate(180deg); }
+        .cloaca-a {
+            max-height: 0; overflow: hidden; transition: max-height .4s ease, padding .25s;
+            padding: 0 1.25rem; font-size: .88rem; color: var(--muted); line-height: 1.75;
+        }
+        .cloaca-item.open .cloaca-a { max-height: 1000px; padding: 0 1.25rem 1.25rem; }
+        .cloaca-a a { color: var(--cloaca-accent); text-decoration: none; border-bottom: 1px dotted #58a6ff44; }
+        .cloaca-a a:hover { border-bottom-color: var(--cloaca-accent); }
+        .cloaca-a strong { color: var(--text); }
+        .cloaca-a ul { margin: .5rem 0 .6rem 1.3rem; }
+        .cloaca-a li { margin-bottom: .35rem; }
+        .cloaca-tag {
+            display: inline-block; background: #1f6feb22; border: 1px solid var(--cloaca-border);
+            color: var(--cloaca-accent); font-size: .72rem; font-weight: 700; letter-spacing: .5px;
+            padding: .15rem .55rem; border-radius: .3rem; margin-right: .4rem; vertical-align: middle;
+        }
+        .cloaca-closing {
+            margin-top: 2rem; padding: 1.5rem 2rem;
+            background: var(--cloaca-bg); border: 1px solid var(--cloaca-border);
+            border-radius: 1rem; border-left: 3px solid var(--cloaca-accent);
+            font-style: italic; font-size: .95rem; color: var(--muted); line-height: 1.8;
+        }
+        .cloaca-closing em { color: var(--cloaca-accent); font-style: normal; }
+
         /* ─── ALERT ─── */
         .alert {
             background: #1c1009; border: 1px solid #c0392b44; border-radius: .75rem;
@@ -326,7 +471,9 @@
     <a href="#votacion">Votación</a>
     <a href="#fondos">Fondos</a>
     <a href="#buscador">Buscador</a>
+    <a href="#mapa">Mapa ZT</a>
     <a href="#patrones">Patrones</a>
+    <a href="#cloacas">Cloacas</a>
     <a href="#faq">FAQ</a>
     <a href="#colaborar">Colaborar</a>
     <a href="#colaborar" class="nav-cta">+ Aportar datos</a>
@@ -407,16 +554,16 @@
         <table>
             <thead><tr><th>#</th><th>Entidad</th><th>Tipo</th><th>País origen</th><th>Viviendas</th><th>Nota clave</th></tr></thead>
             <tbody>
-                <tr><td>1</td><td><strong>Sareb</strong></td><td><span class="badge b-pub">Público</span></td><td>España</td><td class="nc warn">42.000</td><td>Banco malo, heredero de la burbuja de 2008. Capital semipúblico con inversores privados.</td></tr>
-                <tr><td>2</td><td><strong>CaixaBank</strong></td><td><span class="badge b-banco">Banco</span></td><td>España</td><td class="nc warn">21.815</td><td>Mayor banco-propietario de España. Herencia de ejecuciones hipotecarias.</td></tr>
-                <tr><td>3</td><td><strong>Blackstone</strong> (Testa / Fidere)</td><td><span class="badge b-fondo">Fondo Buitre</span></td><td>EE.UU.</td><td class="nc danger">19.600</td><td>Compró 1.860 viviendas públicas de la EMVS Madrid a precio de saldo en 2013 (gestión PP).</td></tr>
-                <tr><td>4</td><td><strong>Nestar</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>Internacional</td><td class="nc">4.640</td><td>Solo en Madrid. Cartera creciente en grandes ciudades.</td></tr>
-                <tr><td>5</td><td><strong>Cerberus</strong></td><td><span class="badge b-fondo">Fondo Buitre</span></td><td>EE.UU.</td><td class="nc">2.880</td><td>Solo en Cataluña; cartera nacional supera los 6.000 inmuebles.</td></tr>
-                <tr><td>6</td><td><strong>Lazora</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>Internacional</td><td class="nc">~2.100</td><td>Especializado en "alquiler asequible" con subvenciones públicas incluidas.</td></tr>
-                <tr><td>7</td><td><strong>AXA Real Estate</strong></td><td><span class="badge b-fondo">Aseguradora</span></td><td>Francia</td><td class="nc">~1.800</td><td>Cartera residencial en expansión en Madrid y Barcelona.</td></tr>
-                <tr><td>8</td><td><strong>Vivenio Residencial</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>Países Bajos</td><td class="nc">~1.500</td><td>Participada por APG (fondo de pensiones holandés).</td></tr>
-                <tr><td>9</td><td><strong>Ares Management</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>EE.UU.</td><td class="nc">~1.200</td><td>Adquisiciones aceleradas desde 2021. Gestiona 400.000M$ a nivel global.</td></tr>
-                <tr><td>10</td><td><strong>Encasa Cibeles</strong></td><td><span class="badge b-fondo">Fondo</span></td><td>Internacional</td><td class="nc">~1.100</td><td>Enfocado en alquiler "social" con rentabilidad garantizada al inversor.</td></tr>
+                <tr><td>1</td><td><button class="fondo-link" onclick="openFondo('Sareb')">Sareb ↗</button></td><td><span class="badge b-pub">Público</span></td><td>España</td><td class="nc warn">42.000</td><td>Banco malo, heredero de la burbuja de 2008. Capital semipúblico con inversores privados.</td></tr>
+                <tr><td>2</td><td><button class="fondo-link" onclick="openFondo('CaixaBank')">CaixaBank ↗</button></td><td><span class="badge b-banco">Banco</span></td><td>España</td><td class="nc warn">21.815</td><td>Mayor banco-propietario de España. Herencia de ejecuciones hipotecarias.</td></tr>
+                <tr><td>3</td><td><button class="fondo-link" onclick="openFondo('Blackstone')">Blackstone ↗</button> <span style="color:var(--muted);font-size:.8rem;">(Testa / Fidere)</span></td><td><span class="badge b-fondo">Fondo Buitre</span></td><td>EE.UU.</td><td class="nc danger">19.600</td><td>Compró 1.860 viviendas públicas de la EMVS Madrid a precio de saldo en 2013 (gestión PP).</td></tr>
+                <tr><td>4</td><td><button class="fondo-link" onclick="openFondo('Nestar')">Nestar ↗</button></td><td><span class="badge b-fondo">Fondo</span></td><td>Internacional</td><td class="nc">4.640</td><td>Solo en Madrid. Cartera creciente en grandes ciudades.</td></tr>
+                <tr><td>5</td><td><button class="fondo-link" onclick="openFondo('Cerberus')">Cerberus ↗</button></td><td><span class="badge b-fondo">Fondo Buitre</span></td><td>EE.UU.</td><td class="nc">2.880</td><td>Solo en Cataluña; cartera nacional supera los 6.000 inmuebles.</td></tr>
+                <tr><td>6</td><td><button class="fondo-link" onclick="openFondo('Lazora')">Lazora ↗</button></td><td><span class="badge b-fondo">Fondo</span></td><td>Internacional</td><td class="nc">~2.100</td><td>Especializado en "alquiler asequible" con subvenciones públicas incluidas.</td></tr>
+                <tr><td>7</td><td><button class="fondo-link" onclick="openFondo('AXA')">AXA Real Estate ↗</button></td><td><span class="badge b-fondo">Aseguradora</span></td><td>Francia</td><td class="nc">~1.800</td><td>Cartera residencial en expansión en Madrid y Barcelona.</td></tr>
+                <tr><td>8</td><td><button class="fondo-link" onclick="openFondo('Vivenio')">Vivenio Residencial ↗</button></td><td><span class="badge b-fondo">Fondo</span></td><td>Países Bajos</td><td class="nc">~1.500</td><td>Participada por APG (fondo de pensiones holandés).</td></tr>
+                <tr><td>9</td><td><button class="fondo-link" onclick="openFondo('Ares')">Ares Management ↗</button></td><td><span class="badge b-fondo">Fondo</span></td><td>EE.UU.</td><td class="nc">~1.200</td><td>Adquisiciones aceleradas desde 2021. Gestiona 400.000M$ a nivel global.</td></tr>
+                <tr><td>10</td><td><button class="fondo-link" onclick="openFondo('Encasa')">Encasa Cibeles ↗</button></td><td><span class="badge b-fondo">Fondo</span></td><td>Internacional</td><td class="nc">~1.100</td><td>Enfocado en alquiler "social" con rentabilidad garantizada al inversor.</td></tr>
             </tbody>
         </table>
     </div>
@@ -508,6 +655,32 @@
     </div>
 </section>
 
+<!-- ─── SECCIÓN 4b: MAPA ZONAS TENSIONADAS ─── -->
+<section id="mapa">
+    <div class="section-title">🗺️ Mapa: Zonas Tensionadas por Comunidad Autónoma</div>
+    <div class="card">
+        <p style="font-size:.875rem; color:var(--muted); margin-bottom:1rem; line-height:1.65;">
+            La Ley de Vivienda de 2023 permite declarar <strong style="color:var(--text);">zonas de mercado tensionado</strong> para limitar el precio del alquiler — pero solo si la Comunidad Autónoma lo solicita. Aquí está el mapa del bloqueo. Haz clic en cada punto para ver el detalle.
+        </p>
+        <div class="mapa-legend">
+            <div class="mapa-legend-item"><div class="mapa-legend-dot" style="background:#e74c3c;"></div>Recurso al TC + sin ZT</div>
+            <div class="mapa-legend-item"><div class="mapa-legend-dot" style="background:#e05f00;"></div>Bloqueada (PP, sin recurso)</div>
+            <div class="mapa-legend-item"><div class="mapa-legend-dot" style="background:#2ecc71;"></div>Con zonas tensionadas</div>
+            <div class="mapa-legend-item"><div class="mapa-legend-dot" style="background:#0097a7;"></div>Legislación propia</div>
+            <div class="mapa-legend-item"><div class="mapa-legend-dot" style="background:#8892a0;"></div>Sin posición declarada</div>
+        </div>
+        <div id="mapaZT"></div>
+        <div class="mapa-canarias">
+            🏝️ <strong style="color:var(--text);">Canarias</strong> — Gobierno CC-PP. Sin zonas tensionadas declaradas. No ha recurrido la ley al TC.
+        </div>
+        <p style="font-size:.77rem; color:var(--muted); margin-top:.85rem;">
+            Fuentes: <a class="sl" href="https://www.boe.es/buscar/act.php?id=BOE-A-2023-10141" target="_blank">Ley de Vivienda (BOE, 2023)</a> ·
+            <a class="sl" href="https://www.podergeneral.es/" target="_blank">Poder General — recursos TC</a> ·
+            Datos de gobierno autonómico: webs oficiales de cada CCAA. Mapa actualizado a abril 2026.
+        </p>
+    </div>
+</section>
+
 <!-- ─── SECCIÓN 5: PATRONES ─── -->
 <section id="patrones">
     <div class="section-title">🔍 Los 4 Patrones del Móvil Real</div>
@@ -530,10 +703,133 @@
         </div>
     </div>
 
+    <div class="card" style="margin-bottom:1.5rem;">
+        <h3>💸 La brecha fiscal: autónomo vs. gran capital inmobiliario</h3>
+        <div class="cw"><canvas id="fiscalComp" height="160"></canvas></div>
+        <p style="font-size:.77rem; color:var(--muted); margin-top:.8rem; line-height:1.6;">
+            Tipo efectivo estimado. Autónomo: IRPF (hasta 47%) + cuota (~370 €/mes) ≈ <strong style="color:var(--red);">40%</strong> sobre renta bruta.
+            Gran tenedor: deducciones por conservación, amortización y financiación reducen la base hasta <strong style="color:var(--accent);">~15%</strong>.
+            SOCIMI: exenta de Impuesto de Sociedades si reparte el 80% de dividendos → <strong style="color:var(--green);">0% IS</strong>.
+            Fuente: <a class="sl" href="https://www.gestha.es" target="_blank">Gestha (Sindicato de Técnicos de Hacienda)</a>.
+        </p>
+    </div>
+
     <div class="card">
         <h3>📊 El triángulo del bloqueo</h3>
         <div class="cw"><canvas id="triangulo" height="300"></canvas></div>
         <p style="font-size:.8rem; color:var(--muted); text-align:center; margin-top:.7rem;">Correlación entre inmuebles declarados por partido y su tendencia de voto sobre regulación de alquileres.</p>
+    </div>
+</section>
+
+<!-- ─── SECCIÓN 5b: CLOACAS ─── -->
+<section id="cloacas" style="margin-bottom:4rem;">
+    <div class="section-title" style="color:var(--cloaca-accent); border-bottom-color:#1f6feb30;">🌊 Debajo del Mar — Las Cloacas del Bloqueo</div>
+    <p style="font-size:.9rem; color:var(--muted); margin-bottom:1.5rem; max-width:820px; line-height:1.75;">
+        El bloqueo de la regulación de la vivienda no opera solo en el Congreso. Existe una infraestructura de poder —espionaje, corrupción, puertas giratorias, lawfare y relato mediático— que protege los intereses del capital inmobiliario frente a cualquier reforma. Aquí está documentada.
+    </p>
+    <div class="cloaca-list">
+
+        <!-- 1. PEGASUS -->
+        <div class="cloaca-item">
+            <button class="cloaca-q" onclick="toggleCloaca(this)">
+                <span>📡 Pegasus — Espionaje de Estado a independentistas y al propio Gobierno</span>
+                <span class="arrow">▼</span>
+            </button>
+            <div class="cloaca-a">
+                <ul>
+                    <li><strong>60+ líderes independentistas catalanes</strong> infectados con Pegasus entre 2017 y 2020, según el <a href="https://citizenlab.ca/2022/04/catalangate-extensive-mercenary-spyware-operation-against-catalans/" target="_blank">informe CatalanGate de Citizen Lab (2022)</a>.</li>
+                    <li>Los teléfonos de <strong>Pedro Sánchez y Margarita Robles</strong> también fueron infectados en 2021-2022, según confirmó el CNI. Fuente: <a href="https://elpais.com/espana/2022-05-02/el-cni-espio-a-pedro-sanchez-y-margarita-robles-con-pegasus.html" target="_blank">El País, 2 de mayo de 2022</a>.</li>
+                    <li>Existe una investigación en curso en la <strong>Audiencia Nacional</strong>, con diligencias bajo secreto parcial.</li>
+                </ul>
+                <strong>Conexión inmobiliaria:</strong> El espionaje desactivó políticamente al independentismo catalán, cuyo programa de gobierno incluía crear una <strong>banca pública de vivienda en Cataluña</strong> y extender el control de alquileres. Sin capacidad negociadora en Madrid, esa palanca desapareció del tablero.
+            </div>
+        </div>
+
+        <!-- 2. VILLAREJO -->
+        <div class="cloaca-item">
+            <button class="cloaca-q" onclick="toggleCloaca(this)">
+                <span>🕵️ Villarejo y la policía patriótica</span>
+                <span class="arrow">▼</span>
+            </button>
+            <div class="cloaca-a">
+                <ul>
+                    <li>Red de espionaje parapolicial del comisario <strong>José Manuel Villarejo</strong>, en prisión provisional desde 2017. Fuente: <a href="https://www.eldiario.es/politica/villarejo-grabaciones_1_1135186.html" target="_blank">elDiario.es — grabaciones y documentación</a>.</li>
+                    <li>Encargos documentados: destruir la reputación de políticos molestos, fabricar informes falsos (<strong>caso Pisa contra Podemos</strong>), espiar a abogados contrarios a la banca.</li>
+                    <li>Trabajó para <strong>Sacyr, Iberdrola</strong> y otras grandes constructoras del IBEX con intereses inmobiliarios directos.</li>
+                    <li><strong>Operación Cataluña</strong>: montajes contra dirigentes independentistas que impulsaban legislación de vivienda en la Generalitat.</li>
+                </ul>
+                <strong>Conexión inmobiliaria:</strong> Las constructoras que contrataron a Villarejo (Sacyr, ACS, FCC) son exactamente las mismas que aparecen en los papeles de la caja B del PP. El espionaje privado funcionó como seguro frente a cualquier regulación que amenazara sus márgenes urbanísticos.
+            </div>
+        </div>
+
+        <!-- 3. CAJA B PP -->
+        <div class="cloaca-item">
+            <button class="cloaca-q" onclick="toggleCloaca(this)">
+                <span>💰 Caja B del PP — Sobresueldos y comisiones de constructoras</span>
+                <span class="arrow">▼</span>
+            </button>
+            <div class="cloaca-a">
+                <ul>
+                    <li><strong>Sentencia Gürtel (2018)</strong>: el PP fue condenado como <em>partícipe a título lucrativo</em> de una red de corrupción que facturó comisiones ilegales durante 10 años. Fuente: <a href="https://www.poderjudicial.es/cgpj/es/Poder-Judicial/Noticias-Judiciales/El-Tribunal-Supremo-confirma-la-condena-al-PP-en-el-caso-Gurtel" target="_blank">Poder Judicial — Tribunal Supremo</a>.</li>
+                    <li><strong>Papeles de Bárcenas</strong>: donaciones ilegales documentadas de constructoras como OHL, Sacyr y ACS al PP a cambio de favores urbanísticos.</li>
+                    <li><strong>Operación Kitchen</strong>: el Ministerio del Interior (PP) usó fondos reservados de la policía para robar documentación comprometedora a Luis Bárcenas.</li>
+                </ul>
+                <strong>Conexión inmobiliaria:</strong> Las constructoras que financiaban la caja B obtuvieron recalificaciones de suelo rústico a urbanizable y adjudicaciones públicas sin concurrencia. El sobreprecio resultante lo pagó la ciudadanía, tanto compradores como inquilinos.
+            </div>
+        </div>
+
+        <!-- 4. PUERTAS GIRATORIAS -->
+        <div class="cloaca-item">
+            <button class="cloaca-q" onclick="toggleCloaca(this)">
+                <span>🚪 Puertas giratorias — Del ministerio al consejo de administración</span>
+                <span class="arrow">▼</span>
+            </button>
+            <div class="cloaca-a">
+                <ul>
+                    <li><strong>Isabel Pardo de Vera</strong> — Negociadora clave de la Ley de Vivienda en el Ministerio de Transportes → directora general de <strong>Asval</strong>, la patronal de grandes propietarios (Blackstone incluido). Fuente: <a href="https://civio.es/" target="_blank">Civio — puertas giratorias</a>.</li>
+                    <li><strong>Elena Salgado</strong> (exvicepresidenta del Gobierno, PSOE) → consejera de <strong>AIRIS</strong>, filial de la Sareb. La misma Sareb cuyos activos fue ella quien gestionó.</li>
+                    <li>Listado ampliado con más casos en <a href="https://es.wikipedia.org/wiki/Puerta_giratoria_(pol%C3%ADtica)" target="_blank">Wikipedia — Puerta giratoria (política)</a> y en el observatorio de <a href="https://civio.es/" target="_blank">Civio</a>.</li>
+                </ul>
+                <strong>Conexión inmobiliaria:</strong> Quien redacta las normas sabe exactamente dónde están los vacíos legales — y ese conocimiento vale millones para el sector privado. La puerta giratoria es también un mecanismo de captura regulatoria preventiva: los legisladores saben que su próximo destino puede ser la industria que hoy regulan.
+            </div>
+        </div>
+
+        <!-- 5. LAWFARE -->
+        <div class="cloaca-item">
+            <button class="cloaca-q" onclick="toggleCloaca(this)">
+                <span>⚖️ Lawfare — Jueces que bloquean leyes de vivienda</span>
+                <span class="arrow">▼</span>
+            </button>
+            <div class="cloaca-a">
+                <ul>
+                    <li><strong>4 comunidades del PP</strong> (Madrid, Andalucía, Galicia y La Rioja) han recurrido la <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2023-10141" target="_blank">Ley de Vivienda (BOE, 2023)</a> ante el Tribunal Constitucional.</li>
+                    <li>El TC ha <strong>suspendido cautelarmente artículos clave</strong> —incluyendo la limitación de alquileres en zonas tensionadas— mientras resuelve los recursos, que pueden tardar años.</li>
+                    <li>Jueces de lo contencioso-administrativo han paralizado declaraciones de <strong>zonas de mercado tensionado</strong> en Cataluña y otras comunidades. Fuente: <a href="https://www.podergeneral.es/" target="_blank">Poder General — seguimiento de sentencias</a>.</li>
+                </ul>
+                <strong>Conexión inmobiliaria:</strong> El recurso al TC no es solo jurídico: genera incertidumbre suficiente para que ningún fondo de inversión tema una regulación efectiva a corto plazo. La ley existe en papel; el mercado sigue funcionando como si no existiera.
+            </div>
+        </div>
+
+        <!-- 6. PEGASUS MEDIÁTICO -->
+        <div class="cloaca-item">
+            <button class="cloaca-q" onclick="toggleCloaca(this)">
+                <span>📺 El Pegasus mediático — Think tanks y columnistas de alquiler</span>
+                <span class="arrow">▼</span>
+            </button>
+            <div class="cloaca-a">
+                <ul>
+                    <li><strong>FEDEA, FAES y Círculo de Empresarios</strong>: think tanks financiados por banca, aseguradoras y fondos de inversión. Producen sistemáticamente informes contra los topes al alquiler y por la «liberalización del suelo».</li>
+                    <li>Sus conclusiones son amplificadas por <strong>medios propiedad de fondos de inversión</strong> (El Mundo → RCS/Unidad Editorial; Expansión → Recoletos/Financial Times Group) como si fueran análisis independientes.</li>
+                    <li>El circuito: fondo financia think tank → think tank publica informe → columnista repite titular → político cita «el consenso de los economistas» para votar en contra de regular.</li>
+                </ul>
+                <strong>Conexión inmobiliaria:</strong> El relato de que «los topes al alquiler destruyen la oferta» —sin matices sobre el contexto español— viene de estudios financiados por quienes pierden ingresos si se regulan los precios. No es análisis económico neutral: es lobbying académico.
+            </div>
+        </div>
+
+    </div>
+
+    <div class="cloaca-closing">
+        "Debajo del mar no hay monstruos, hay contratos, comisiones y togas. Y el Pegasus que buscas es ese hilo que conecta el piso que no puedes pagar con el juez que tumba la ley."
     </div>
 </section>
 
@@ -835,6 +1131,31 @@
     </div>
 </section>
 
+<!-- ─── PANEL FICHA DE FONDO ─── -->
+<div class="fondo-overlay" id="fondoOverlay" onclick="closeFondo()"></div>
+<div class="fondo-panel" id="fondoPanel">
+    <button class="fondo-panel-close" onclick="closeFondo()">✕</button>
+    <div class="fondo-avatar" id="fp-avatar"></div>
+    <h2 id="fp-nombre"></h2>
+    <div class="fp-meta" id="fp-meta"></div>
+    <div class="fp-section">
+        <h3>Descripción</h3>
+        <p id="fp-desc"></p>
+    </div>
+    <div class="fp-section">
+        <h3>Operaciones clave en España</h3>
+        <ul id="fp-ops"></ul>
+    </div>
+    <div class="fp-section">
+        <h3>Conexiones políticas e institucionales</h3>
+        <ul id="fp-conexiones"></ul>
+    </div>
+    <div class="fp-section">
+        <h3>Fuentes verificables</h3>
+        <div class="fp-sources" id="fp-fuentes"></div>
+    </div>
+</div>
+
 </main>
 
 <footer>
@@ -933,6 +1254,342 @@ function filterTable() {
 
 renderTable(DIPUTADOS);
 
+// ── MAPA ZONAS TENSIONADAS ──────────────────────────────────────
+const CCAA_STATUS = {
+    tc:        { color: '#e74c3c', label: 'Recurso al TC + sin ZT',    bg: '#e74c3c22', border: '#e74c3c' },
+    bloqueada: { color: '#e05f00', label: 'Bloqueada (PP, sin recurso)', bg: '#e05f0022', border: '#e05f00' },
+    zt:        { color: '#2ecc71', label: 'Con zonas tensionadas',       bg: '#2ecc7122', border: '#2ecc71' },
+    propia:    { color: '#0097a7', label: 'Legislación propia',          bg: '#0097a722', border: '#0097a7' },
+    pendiente: { color: '#8892a0', label: 'Sin posición declarada',      bg: '#8892a022', border: '#8892a0' },
+};
+
+const CCAA_PUNTOS = [
+    { nombre:'Comunidad de Madrid',  partido:'PP',   lat:40.416, lng:-3.703, status:'tc',
+      nota:'Recurso al TC. Rechaza declarar ZT. El Ayuntamiento (PP) vendió 1.860 viviendas públicas a Blackstone en 2013.' },
+    { nombre:'Andalucía',            partido:'PP',   lat:37.389, lng:-5.984, status:'tc',
+      nota:'Recurso al TC. No ha declarado ninguna zona tensionada pese a ser la CCAA más poblada.' },
+    { nombre:'Galicia',              partido:'PP',   lat:42.878, lng:-8.544, status:'tc',
+      nota:'Recurso al TC. Sin zonas tensionadas. La Coruña y Vigo registran subidas de alquiler superiores al 30%.' },
+    { nombre:'La Rioja',             partido:'PP',   lat:42.465, lng:-2.449, status:'tc',
+      nota:'Recurso al TC. Una de las cuatro CCAA que han llevado la ley al Tribunal Constitucional.' },
+    { nombre:'Castilla y León',      partido:'PP',   lat:41.652, lng:-4.728, status:'bloqueada',
+      nota:'Gobierno PP. No ha declarado ZT. Valladolid y Burgos con alquileres en máximos históricos.' },
+    { nombre:'Comunidad Valenciana', partido:'PP',   lat:39.469, lng:-0.376, status:'bloqueada',
+      nota:'Gobierno PP desde 2023. Revirtió el avance en regulación del anterior ejecutivo progresista.' },
+    { nombre:'Aragón',               partido:'PP',   lat:41.648, lng:-0.889, status:'bloqueada',
+      nota:'Gobierno PP. Zaragoza sin zonas tensionadas pese al encarecimiento del alquiler.' },
+    { nombre:'Extremadura',          partido:'PP',   lat:38.915, lng:-6.345, status:'bloqueada',
+      nota:'Gobierno PP. Sin zonas tensionadas declaradas.' },
+    { nombre:'Cantabria',            partido:'PP',   lat:43.462, lng:-3.809, status:'bloqueada',
+      nota:'Gobierno PP. Santander sin zonas tensionadas.' },
+    { nombre:'Región de Murcia',     partido:'PP',   lat:37.992, lng:-1.130, status:'bloqueada',
+      nota:'Gobierno PP. Sin zonas tensionadas.' },
+    { nombre:'Illes Balears',        partido:'PP',   lat:39.569, lng: 2.650, status:'bloqueada',
+      nota:'Gobierno PP desde 2023. Reversión de la regulación anterior. Palma registra los alquileres más caros de España.' },
+    { nombre:'Cataluña',             partido:'PSC',  lat:41.385, lng: 2.173, status:'zt',
+      nota:'Primera CCAA en declarar ZT. Barcelona y 140 municipios con control de alquiler activo desde 2024.' },
+    { nombre:'País Vasco',           partido:'PNV',  lat:42.846, lng:-2.672, status:'propia',
+      nota:'Ley vasca de vivienda propia. Sistema de índice de referencia de alquileres independiente de la ley nacional.' },
+    { nombre:'Navarra',              partido:'PSN',  lat:42.812, lng:-1.645, status:'propia',
+      nota:'Legislación foral propia. Ha declarado zonas tensionadas en Pamplona y área metropolitana.' },
+    { nombre:'Asturias',             partido:'PSOE', lat:43.361, lng:-5.859, status:'pendiente',
+      nota:'Gobierno PSOE. No ha declarado ZT pese a tener competencia para hacerlo.' },
+    { nombre:'Castilla-La Mancha',   partido:'PSOE', lat:39.862, lng:-4.027, status:'pendiente',
+      nota:'Gobierno PSOE. Sin zonas tensionadas declaradas.' },
+];
+
+(function initMapa() {
+    const mapa = L.map('mapaZT', {
+        center: [40.2, -3.2],
+        zoom: 5,
+        zoomControl: true,
+        attributionControl: false,
+        minZoom: 4, maxZoom: 9,
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd', maxZoom: 9,
+    }).addTo(mapa);
+
+    L.control.attribution({ prefix: '© CartoDB · OpenStreetMap' }).addTo(mapa);
+
+    const markers = [];
+    CCAA_PUNTOS.forEach(cc => {
+        const s = CCAA_STATUS[cc.status];
+        const circle = L.circleMarker([cc.lat, cc.lng], {
+            radius: 13,
+            fillColor: s.color,
+            fillOpacity: 0.85,
+            color: '#fff',
+            weight: 1.5,
+        }).addTo(mapa);
+
+        const statusHtml = `<span class="mp-status" style="background:${s.bg};color:${s.color};border:1px solid ${s.border}40;">${s.label}</span>`;
+        circle.bindPopup(`
+            <div class="mapa-popup">
+                <h4>${cc.nombre}</h4>
+                <div class="mp-partido">Gobierno: <strong>${cc.partido}</strong></div>
+                ${statusHtml}
+                <div class="mp-nota">${cc.nota}</div>
+            </div>
+        `, { maxWidth: 260 });
+
+        circle.on('mouseover', function() { this.openPopup(); });
+        markers.push(circle);
+    });
+
+    const group = L.featureGroup(markers);
+    mapa.fitBounds(group.getBounds().pad(0.12));
+})();
+
+// ── FICHAS DE FONDOS ────────────────────────────────────────────
+const FONDOS = {
+    Sareb: {
+        nombre: 'Sareb', inicial: 'S', color: '#2ecc71',
+        tipo: 'Entidad pública-privada', pais: '🇪🇸 España', viviendas: '~42.000',
+        tagClass: 'pub',
+        desc: 'Sociedad de Gestión de Activos procedentes de la Reestructuración Bancaria. Creada en 2012 con dinero del rescate europeo (41.300 M€) para absorber los activos tóxicos de la burbuja. El Estado tiene el 45%; el 55% restante pertenece a los propios bancos rescatados.',
+        ops: [
+            'Creada en nov. 2012 tras el rescate bancario europeo — Memorando de Entendimiento (MoU) con el BCE.',
+            'Heredó carteras de Bankia, CatalunyaCaixa, Novagalicia, Banco de Valencia y otras cajas.',
+            '<strong>Ha vendido miles de inmuebles a fondos privados</strong> (Cerberus, Blackstone, Lone Star) a precio muy inferior al de mercado.',
+            'En 2022 acumulaba pérdidas históricas superiores a 15.000 M€ — soportadas por el contribuyente.',
+        ],
+        conexiones: [
+            'Bajo supervisión del Ministerio de Economía (accionista mayoritario indirecto vía FROB).',
+            '<strong>Elena Salgado</strong> (exvicepresidenta del Gobierno, PSOE) → consejera de AIRIS, filial de la Sareb.',
+            'Su consejo de administración incluye representantes de los mismos bancos cuyas hipotecas tóxicas gestiona.',
+        ],
+        fuentes: [
+            { t: 'Web oficial Sareb', u: 'https://www.sareb.es' },
+            { t: 'Informe Anual Sareb', u: 'https://www.sareb.es/quienes-somos/informacion-corporativa/informe-anual/' },
+            { t: 'BOE — Ley 9/2012 (creación Sareb)', u: 'https://www.boe.es/buscar/doc.php?id=BOE-A-2012-13978' },
+        ],
+    },
+    CaixaBank: {
+        nombre: 'CaixaBank', inicial: 'C', color: '#0097a7',
+        tipo: 'Banco', pais: '🇪🇸 España', viviendas: '~21.815',
+        tagClass: '',
+        desc: 'Mayor banco-propietario de España. Su cartera inmobiliaria residencial proviene principalmente de ejecuciones hipotecarias durante la crisis de 2008-2013, absorbidas al adquirir Bankia y otras entidades. Opera el parque de alquiler a través de BuildingCenter.',
+        ops: [
+            'Absorbió Bankia en 2021, añadiendo miles de inmuebles procedentes de embargos de la burbuja.',
+            'Gestiona su cartera residencial a través de <strong>BuildingCenter</strong>, sociedad instrumental.',
+            'Mantiene acuerdos con fondos para colocar carteras de activos que no puede gestionar directamente.',
+            'Ha recibido ayudas públicas históricas (vía absorción de Bankia, rescatada con 22.424 M€).',
+        ],
+        conexiones: [
+            'La Fundación "la Caixa" controla el 31% de CaixaBank — patronato con vínculos con todas las administraciones.',
+            'Financiador habitual de medios de comunicación y eventos institucionales en toda España.',
+            'Miembro activo de la patronal bancaria AEB, que lobbea contra la regulación de alquileres.',
+        ],
+        fuentes: [
+            { t: 'CaixaBank — Información corporativa', u: 'https://www.caixabank.com/es/accionistas-e-inversores/informacion-corporativa' },
+            { t: 'CNMV — CaixaBank', u: 'https://www.cnmv.es/portal/Consultas/EIF/SociedadFicha.aspx?nif=A08663619' },
+            { t: 'Banco de España — Resolución Bankia', u: 'https://www.bde.es' },
+        ],
+    },
+    Blackstone: {
+        nombre: 'Blackstone', inicial: 'B', color: '#e74c3c',
+        tipo: 'Fondo de inversión privado', pais: '🇺🇸 EE.UU.', viviendas: '~19.600',
+        tagClass: 'warn',
+        desc: 'Mayor gestora de activos alternativos del mundo (más de 1 billón de dólares en activos gestionados). Opera en España a través de Testa Residencial (SOCIMI) y Fidere Patrimonio. Paga 0% en Impuesto de Sociedades gracias al régimen SOCIMI.',
+        ops: [
+            '<strong>2013</strong>: compra 1.860 viviendas públicas de la EMVS de Madrid por 201 M€ — gobierno de Ana Botella (PP).',
+            '<strong>2014-2018</strong>: adquiere carteras hipotecarias de Banco Popular, BBVA y Santander a precio de saldo.',
+            'Opera bajo régimen SOCIMI: exención total del IS a cambio de repartir el 80% de dividendos.',
+            'Ha subido alquileres un 40-60% en inmuebles adquiridos de la EMVS, según Amnistía Internacional.',
+        ],
+        conexiones: [
+            '<strong>Isabel Pardo de Vera</strong>: negociadora de la Ley de Vivienda en el Ministerio → directora general de Asval, patronal de Blackstone.',
+            'Asval financia informes de FEDEA y FAES contrarios a los topes de alquiler.',
+            'Ha recurrido artículos de la Ley de Vivienda ante el Tribunal Constitucional.',
+            'Lobbying documentado ante el Congreso en contra de la regulación de zonas tensionadas.',
+        ],
+        fuentes: [
+            { t: 'Amnistía Internacional — Expulsiones EMVS', u: 'https://www.amnesty.org/es/latest/news/2014/05/spain-social-housing-sold-private-equity-firms-leaving-vulnerable-tenants-risk/' },
+            { t: 'CNMV — Testa Residencial (SOCIMI)', u: 'https://www.cnmv.es' },
+            { t: 'El País — venta viviendas EMVS', u: 'https://elpais.com/economia/2013/03/27/actualidad/1364403619_056336.html' },
+        ],
+    },
+    Nestar: {
+        nombre: 'Nestar', inicial: 'N', color: '#f4c542',
+        tipo: 'Fondo de inversión', pais: '🌍 Internacional', viviendas: '~4.640',
+        tagClass: '',
+        desc: 'Fondo de inversión centrado en el mercado de alquiler residencial de Madrid. Opera bajo el paraguas de grandes gestoras internacionales y concentra su cartera en barrios con alta demanda de la capital.',
+        ops: [
+            'Cartera concentrada exclusivamente en el área metropolitana de Madrid.',
+            'Adquiere edificios completos para destinarlos íntegramente al alquiler.',
+            'Ha expandido su cartera de forma acelerada entre 2019 y 2024.',
+        ],
+        conexiones: [
+            'Miembro de Asval (patronal de grandes propietarios) junto a Blackstone y Cerberus.',
+            'Se opone a la declaración de zonas tensionadas en la Comunidad de Madrid.',
+        ],
+        fuentes: [
+            { t: 'Registro Mercantil — Nestar', u: 'https://www.registradores.org' },
+            { t: 'CNMV — Fondos inmobiliarios', u: 'https://www.cnmv.es' },
+        ],
+    },
+    Cerberus: {
+        nombre: 'Cerberus Capital', inicial: 'C', color: '#e05f00',
+        tipo: 'Fondo buitre', pais: '🇺🇸 EE.UU.', viviendas: '~6.000',
+        tagClass: 'warn',
+        desc: 'Fondo de capital privado especializado en deuda distressed y activos en dificultades. Compró carteras hipotecarias morosas a la banca española durante la crisis a precios muy inferiores al valor nominal, acumulando así miles de inmuebles residenciales.',
+        ops: [
+            'Adquirió la cartera inmobiliaria de BBVA en España (Project Marina, 2018) por ~4.000 M€.',
+            'Compró a Santander el proyecto Quasar: 30.000 millones en créditos dudosos y activos inmobiliarios.',
+            'Opera en España a través de Haya Real Estate (gestora de activos).',
+            'Cartera relevante en Cataluña (2.880 viviendas) y expansión nacional documentada.',
+        ],
+        conexiones: [
+            'Participa activamente en el lobby contra la regulación del alquiler en Cataluña.',
+            'Sus fondos reciben dinero de grandes fondos de pensiones estadounidenses y europeos.',
+            'Haya Real Estate, su gestora en España, tiene vínculos con exdirectivos del sector bancario español.',
+        ],
+        fuentes: [
+            { t: 'Expansión — Operación Quasar (Santander-Cerberus)', u: 'https://www.expansion.com' },
+            { t: 'Cinco Días — Project Marina (BBVA)', u: 'https://cincodias.elpais.com' },
+            { t: 'CNMV — Haya Real Estate', u: 'https://www.cnmv.es' },
+        ],
+    },
+    Lazora: {
+        nombre: 'Lazora', inicial: 'L', color: '#9b59b6',
+        tipo: 'Fondo de inversión', pais: '🌍 Internacional', viviendas: '~2.100',
+        tagClass: '',
+        desc: 'Fondo de inversión especializado en "alquiler asequible", un modelo que combina subvenciones públicas con retorno garantizado al inversor privado. La paradoja: usa dinero público para construir parques de alquiler cuyos beneficios van a inversores internacionales.',
+        ops: [
+            'Opera en Madrid, Barcelona, Valencia y Málaga con carteras de vivienda nueva.',
+            'Ha recibido suelo público en cesión a cambio de comprometerse a precios "asequibles" (por encima del mercado social).',
+            'Modelo replicado por otros fondos como Vivenio o Greystar bajo el paraguas del "Build-to-Rent".',
+        ],
+        conexiones: [
+            'El modelo "alquiler asequible con subvención pública" fue diseñado con la colaboración de consultoras vinculadas a la banca.',
+            'Asval defiende este modelo como alternativa a la regulación directa de precios.',
+        ],
+        fuentes: [
+            { t: 'elDiario.es — Lazora y suelo público', u: 'https://www.eldiario.es' },
+            { t: 'Registro Mercantil — Lazora', u: 'https://www.registradores.org' },
+        ],
+    },
+    AXA: {
+        nombre: 'AXA Real Estate', inicial: 'A', color: '#e74c3c',
+        tipo: 'Aseguradora / fondo inmobiliario', pais: '🇫🇷 Francia', viviendas: '~1.800',
+        tagClass: 'warn',
+        desc: 'Filial inmobiliaria del grupo asegurador francés AXA. Invierte en activos residenciales como parte de su cartera de activos "reales" para cubrir sus compromisos de seguros a largo plazo. Expansión activa en Madrid y Barcelona desde 2018.',
+        ops: [
+            'Adquiere edificios residenciales de lujo y gama media-alta en Madrid (Salamanca, Chamberí) y Barcelona (Eixample).',
+            'Gestiona los inmuebles a través de AXA Investment Managers - Real Assets.',
+            'Ha aumentado su cartera española un 40% entre 2020 y 2024.',
+        ],
+        conexiones: [
+            'AXA es uno de los mayores lobbistas ante la Comisión Europea contra la regulación de alquileres.',
+            'Sus filiales inmobiliarias en Europa forman parte de coaliciones que financian think tanks del sector.',
+        ],
+        fuentes: [
+            { t: 'AXA IM Real Assets — España', u: 'https://www.axa-im-alts.com' },
+            { t: 'CNMV — AXA fondos en España', u: 'https://www.cnmv.es' },
+        ],
+    },
+    Vivenio: {
+        nombre: 'Vivenio Residencial', inicial: 'V', color: '#0097a7',
+        tipo: 'SOCIMI / fondo de pensiones', pais: '🇳🇱 Países Bajos', viviendas: '~1.500',
+        tagClass: '',
+        desc: 'SOCIMI participada por APG Asset Management, el fondo de pensiones de los funcionarios y profesores holandeses (560.000 M€ gestionados). Opera en España como propietaria de viviendas en alquiler aprovechando el régimen fiscal de las SOCIMIs: 0% en Impuesto de Sociedades.',
+        ops: [
+            'Cotiza en el Mercado Alternativo Bursátil (MAB) como SOCIMI — 0% IS si reparte el 80% en dividendos.',
+            'Cartera en Madrid, Barcelona, Valencia, Sevilla y Málaga.',
+            'APG (accionista holandés) invierte en Vivenio para obtener rendimientos que financian pensiones holandesas — a costa del mercado de alquiler español.',
+        ],
+        conexiones: [
+            'El régimen SOCIMI, que permite a Vivenio pagar 0% IS, fue promovido por el PP y no ha sido derogado.',
+            'Asval, la patronal, defiende el régimen SOCIMI como "motor de inversión en alquiler".',
+        ],
+        fuentes: [
+            { t: 'BME — Vivenio SOCIMI (MAB)', u: 'https://www.bmegrowth.es' },
+            { t: 'APG Asset Management', u: 'https://www.apg.nl' },
+            { t: 'BOE — Régimen fiscal SOCIMIs', u: 'https://www.boe.es/buscar/act.php?id=BOE-A-2009-20671' },
+        ],
+    },
+    Ares: {
+        nombre: 'Ares Management', inicial: 'A', color: '#5b1fa8',
+        tipo: 'Fondo de inversión privado', pais: '🇺🇸 EE.UU.', viviendas: '~1.200',
+        tagClass: 'warn',
+        desc: 'Una de las mayores gestoras de activos alternativos del mundo (400.000 M$ AUM). Ha acelerado sus adquisiciones residenciales en España desde 2021, concentrándose en el modelo Build-to-Rent (construir para alquilar) en ciudades con alta demanda.',
+        ops: [
+            'Gestiona más de 400.000 millones de dólares en activos globales.',
+            'Entrada acelerada en España desde 2021 — compra de suelo finalista para Build-to-Rent.',
+            'Operaciones documentadas en Madrid, Barcelona y Costa del Sol.',
+            'Financia promotoras españolas a cambio de quedarse con el parque de alquiler resultante.',
+        ],
+        conexiones: [
+            'Participa en foros del sector con CBRE y JLL para influir en la política de suelo urbanizable.',
+            'Sus fondos están en carteras de los mayores fondos de pensiones americanos.',
+        ],
+        fuentes: [
+            { t: 'Ares Management — Europe Real Estate', u: 'https://www.aresmgmt.com' },
+            { t: 'Expansión — Ares Build-to-Rent España', u: 'https://www.expansion.com' },
+        ],
+    },
+    Encasa: {
+        nombre: 'Encasa Cibeles', inicial: 'E', color: '#2ecc71',
+        tipo: 'Fondo de inversión', pais: '🌍 Internacional', viviendas: '~1.100',
+        tagClass: '',
+        desc: 'Fondo de inversión que opera bajo el paraguas del "alquiler social asequible", capturando subvenciones públicas mientras garantiza rentabilidad a sus inversores. Un modelo que privatiza el beneficio y socializa el riesgo.',
+        ops: [
+            'Ha conseguido cesiones de suelo público en varias comunidades autónomas para construir vivienda de alquiler.',
+            'Los precios de sus viviendas "asequibles" superan en general el umbral del 30% de renta recomendado por la ONU.',
+            'El Ayuntamiento de Madrid ha participado en acuerdos con este tipo de vehículos.',
+        ],
+        conexiones: [
+            'El modelo "fondo privado con suelo público" es defendido por el PP como alternativa a la vivienda pública directa.',
+            'Las condiciones de los contratos de cesión de suelo raramente son públicas.',
+        ],
+        fuentes: [
+            { t: 'elDiario.es — Fondos y suelo público Madrid', u: 'https://www.eldiario.es' },
+            { t: 'Ayuntamiento Madrid — cesión de suelo', u: 'https://www.madrid.es' },
+        ],
+    },
+};
+
+function openFondo(key) {
+    const f = FONDOS[key];
+    if (!f) return;
+    document.getElementById('fp-avatar').textContent = f.inicial;
+    document.getElementById('fp-avatar').style.background = f.color + '22';
+    document.getElementById('fp-avatar').style.color = f.color;
+    document.getElementById('fp-avatar').style.border = `1px solid ${f.color}44`;
+    document.getElementById('fp-nombre').textContent = f.nombre;
+    document.getElementById('fp-meta').innerHTML =
+        `<span class="fp-tag ${f.tagClass}">${f.tipo}</span>` +
+        `<span class="fp-tag">${f.pais}</span>` +
+        `<span class="fp-tag">${f.viviendas} viviendas</span>`;
+    document.getElementById('fp-desc').textContent = f.desc;
+    document.getElementById('fp-ops').innerHTML = f.ops.map(o => `<li>${o}</li>`).join('');
+    document.getElementById('fp-conexiones').innerHTML = f.conexiones.map(c => `<li>${c}</li>`).join('');
+    document.getElementById('fp-fuentes').innerHTML = f.fuentes.map(s =>
+        `<a href="${s.u}" target="_blank" rel="noopener">↗ ${s.t}</a>`
+    ).join('');
+    document.getElementById('fondoOverlay').classList.add('open');
+    document.getElementById('fondoPanel').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeFondo() {
+    document.getElementById('fondoOverlay').classList.remove('open');
+    document.getElementById('fondoPanel').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFondo(); });
+
+// ── CLOACAS TOGGLE ──────────────────────────────────────────────
+function toggleCloaca(btn) {
+    const item = btn.closest('.cloaca-item');
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.cloaca-item.open').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+}
+
 // ── FAQ TOGGLE ──────────────────────────────────────────────────
 function toggleFaq(btn) {
     const item = btn.closest('.faq-item');
@@ -973,6 +1630,37 @@ const globalOpts = {
         }
     }
 };
+
+// 0. Comparativa fiscal
+new Chart(document.getElementById('fiscalComp').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: ['Autónomo medio\n(IRPF + cotización)', 'Gran tenedor\n(rentas de alquiler)', 'SOCIMI\n(Impuesto Sociedades)'],
+        datasets: [{
+            label: 'Tipo efectivo (%)',
+            data: [40, 15, 0],
+            backgroundColor: ['#e74c3c', '#f4c542', '#2ecc71'],
+            borderRadius: 6,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        ...globalOpts,
+        indexAxis: 'y',
+        plugins: {
+            ...globalOpts.plugins,
+            legend: { display: false },
+            tooltip: {
+                ...globalOpts.plugins.tooltip,
+                callbacks: { label: ctx => `  ${ctx.raw}% tipo efectivo` }
+            }
+        },
+        scales: {
+            x: { beginAtZero: true, max: 50, ticks: { color: C.muted, callback: v => v + '%' }, grid: { color: C.grid } },
+            y: { ticks: { color: C.text, font: { size: 11 } }, grid: { display: false } }
+        }
+    }
+});
 
 // 1. Donut votación
 new Chart(document.getElementById('voteDonut').getContext('2d'), {
