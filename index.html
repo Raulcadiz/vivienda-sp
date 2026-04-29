@@ -474,6 +474,7 @@
     <a href="#mapa">Mapa ZT</a>
     <a href="#patrones">Patrones</a>
     <a href="#cloacas">Cloacas</a>
+    <a href="#kit">Kit OSINT</a>
     <a href="#faq">FAQ</a>
     <a href="#colaborar">Colaborar</a>
     <a href="#colaborar" class="nav-cta">+ Aportar datos</a>
@@ -737,11 +738,13 @@
             </button>
             <div class="cloaca-a">
                 <ul>
-                    <li><strong>60+ líderes independentistas catalanes</strong> infectados con Pegasus entre 2017 y 2020, según el <a href="https://citizenlab.ca/2022/04/catalangate-extensive-mercenary-spyware-operation-against-catalans/" target="_blank">informe CatalanGate de Citizen Lab (2022)</a>.</li>
+                    <li><strong>65+ líderes independentistas catalanes</strong> infectados con Pegasus entre 2017 y 2020, según el <a href="https://citizenlab.ca/2022/04/catalangate-extensive-mercenary-spyware-operation-against-catalans/" target="_blank">informe CatalanGate de Citizen Lab (2022)</a>, la mayor operación de espionaje con software mercenario documentada contra un movimiento político europeo.</li>
                     <li>Los teléfonos de <strong>Pedro Sánchez y Margarita Robles</strong> también fueron infectados en 2021-2022, según confirmó el CNI. Fuente: <a href="https://elpais.com/espana/2022-05-02/el-cni-espio-a-pedro-sanchez-y-margarita-robles-con-pegasus.html" target="_blank">El País, 2 de mayo de 2022</a>.</li>
-                    <li>Existe una investigación en curso en la <strong>Audiencia Nacional</strong>, con diligencias bajo secreto parcial.</li>
+                    <li><strong>Enero 2024 — Desclasificación parcial:</strong> el Gobierno accedió a revelar documentos del CNI sobre el espionaje al president Aragonès para que la exdirectora <strong>Paz Esteban</strong> pudiera declarar como investigada ante el Juzgado de Instrucción n.º 1 de la Audiencia Nacional. Primera desclasificación operativa de inteligencia española en democracia.</li>
+                    <li><a href="https://forbiddenstories.org/pegasus-project/" target="_blank"><strong>The Pegasus Project (Forbidden Stories / ProPublica)</strong></a>: consorcio de 17 medios internacionales que verificó la lista de 50.000 números objetivo. El CSV con víctimas documentadas está disponible en el repositorio público de <a href="https://github.com/nicedoc/pegasus-project" target="_blank">GitHub (nicedoc/pegasus-project)</a>.</li>
+                    <li><a href="https://www.amnesty.org/en/latest/research/2021/07/forensic-methodology-report-how-to-catch-nso-groups-pegasus/" target="_blank"><strong>Amnistía Internacional</strong></a> desarrolló el Mobile Verification Toolkit (MVT), la herramienta forense de código abierto que permitió verificar cada infección. Disponible en GitHub.</li>
                 </ul>
-                <strong>Conexión inmobiliaria:</strong> El espionaje desactivó políticamente al independentismo catalán, cuyo programa de gobierno incluía crear una <strong>banca pública de vivienda en Cataluña</strong> y extender el control de alquileres. Sin capacidad negociadora en Madrid, esa palanca desapareció del tablero.
+                <strong>Conexión inmobiliaria:</strong> El espionaje desactivó políticamente al independentismo catalán, cuyo programa de gobierno incluía crear una <strong>banca pública de vivienda en Cataluña</strong> y extender el control de alquileres. Sin capacidad negociadora en Madrid, esa palanca desapareció del tablero. El Govern de Aragonès tenía un decreto de contención de alquileres en marcha cuando estalló el CatalanGate.
             </div>
         </div>
 
@@ -830,6 +833,104 @@
 
     <div class="cloaca-closing">
         "Debajo del mar no hay monstruos, hay contratos, comisiones y togas. Y el Pegasus que buscas es ese hilo que conecta el piso que no puedes pagar con el juez que tumba la ley."
+    </div>
+</section>
+
+<!-- ─── KIT DE INVESTIGACIÓN CIUDADANA ─── -->
+<section id="kit" style="margin-bottom:4rem;">
+    <div class="section-title" style="color:var(--cloaca-accent); border-bottom-color:#1f6feb30;">🛠️ Kit de Investigación Ciudadana — Fuentes OSINT Verificables</div>
+    <p style="font-size:.9rem; color:var(--muted); margin-bottom:1.5rem; max-width:820px; line-height:1.75;">
+        No necesitas acceder a ningún lugar oculto. El 90% de las conexiones entre poder político, fondos buitre y bloqueo regulatorio está en documentos públicos. Estas son las herramientas que usan periodistas de investigación y analistas OSINT en España.
+    </p>
+    <div class="g3">
+
+        <div class="card" style="border-color:#1f6feb30;">
+            <h3 style="color:var(--cloaca-accent); font-size:1rem; margin-bottom:.9rem;">🏠 Propiedad e Inmuebles</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:.65rem;">
+                <li><a href="https://www.registradores.org/servicios-al-ciudadano/estadisticas/estadistica-registral-inmobiliaria" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Colegio de Registradores — Open Data ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Microdatos anonimizados de compraventas, precios medios por municipio, garajes y trasteros. Gratuito y descargable en CSV.</p>
+                </li>
+                <li><a href="https://www.sedecatastro.gob.es/OVCFrames.aspx?TIPO=CONSULTA" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Sede Electrónica del Catastro ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Estadísticas catastrales por municipio. Permite mapear concentración de propiedad por titular.</p>
+                </li>
+                <li><a href="https://www.registromercantil.es" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Registro Mercantil Central ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Cuentas anuales, socios y administradores de SOCIMIs y fondos. Cruzar con nombres de políticos.</p>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color:#1f6feb30;">
+            <h3 style="color:var(--cloaca-accent); font-size:1rem; margin-bottom:.9rem;">💰 Paraísos Fiscales y Sociedades Pantalla</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:.65rem;">
+                <li><a href="https://offshoreleaks.icij.org/" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">ICIJ Offshore Leaks Database ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Panama Papers, Paradise Papers, Pandora Papers. Buscador de empresas en paraísos fiscales con vínculos inmobiliarios en España.</p>
+                </li>
+                <li><a href="https://www.occrp.org/en/openlux/" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">OpenLux — OCCRP ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">+55.000 sociedades pantalla en Luxemburgo, muchas vinculadas a propiedades de lujo en España. Mapas interactivos de conexiones.</p>
+                </li>
+                <li><a href="https://www.globalwitness.org/" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Global Witness ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Investigaciones sobre flujos opacos de capital en el mercado inmobiliario europeo.</p>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color:#1f6feb30;">
+            <h3 style="color:var(--cloaca-accent); font-size:1rem; margin-bottom:.9rem;">⚖️ Contratos, Sentencias y Transparencia</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:.65rem;">
+                <li><a href="https://contrataciondelestado.es/wps/portal/plataforma" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Plataforma de Contratación del Sector Público ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Todos los contratos públicos. Busca adjudicaciones a empresas vinculadas a Blackstone, Cerberus o Sareb.</p>
+                </li>
+                <li><a href="https://www.poderjudicial.es/search/indexAN.jsp" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">CENDOJ — Jurisprudencia del CGPJ ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Centro de Documentación Judicial. Busca sentencias sobre desahucios, Kitchen, Gürtel o suspensión de la Ley de Vivienda.</p>
+                </li>
+                <li><a href="https://civio.es/el-boe-nuestro-de-cada-dia/" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Civio — El BOE nuestro de cada día ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Monitor de puertas giratorias, contratos y nombramientos. 530 cargos eventuales rastreados en tiempo real.</p>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color:#1f6feb30;">
+            <h3 style="color:var(--cloaca-accent); font-size:1rem; margin-bottom:.9rem;">🕵️ Espionaje y Filtraciones</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:.65rem;">
+                <li><a href="https://forbiddenstories.org/pegasus-project/" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">The Pegasus Project — Forbidden Stories ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Consorcio de 17 medios. CSV de víctimas documentadas disponible en GitHub (<a href="https://github.com/nicedoc/pegasus-project" target="_blank" style="color:var(--muted);">nicedoc/pegasus-project</a>).</p>
+                </li>
+                <li><a href="https://www.amnesty.org/en/latest/research/2021/07/forensic-methodology-report-how-to-catch-nso-groups-pegasus/" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Amnistía Internacional — Mobile Verification Toolkit ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Herramienta forense de código abierto para detectar Pegasus en dispositivos. Usada en el CatalanGate.</p>
+                </li>
+                <li><a href="https://citizenlab.ca/category/research/transparency-censorship/" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Citizen Lab — Investigaciones de transparencia ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Universidad de Toronto. Archivo completo de investigaciones sobre spyware en Europa.</p>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color:#1f6feb30;">
+            <h3 style="color:var(--cloaca-accent); font-size:1rem; margin-bottom:.9rem;">🏛️ Patrimonio de Políticos</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:.65rem;">
+                <li><a href="https://www.congreso.es/es/transparencia/declaraciones-bienes" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Declaraciones de Bienes — Congreso de los Diputados ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">PDFs con inmuebles, cuentas y deudas declaradas por cada diputado. Fuente primaria del buscador de esta página.</p>
+                </li>
+                <li><a href="https://www.senado.es/web/actividadparlamentaria/declaracionesbienes/index.html" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Declaraciones de Bienes — Senado ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Equivalente para senadores. Muchos grandes propietarios están en la Cámara Alta.</p>
+                </li>
+                <li><a href="https://es.wikipedia.org/wiki/Puerta_giratoria_(pol%C3%ADtica)" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">Wikipedia — Puerta giratoria (política) ↗</a>
+                    <p style="font-size:.78rem; color:var(--muted); margin-top:.2rem;">Tabla curada con cargo público ejercido → empresa privada de destino, para PP y PSOE.</p>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color:#1f6feb30; background: linear-gradient(135deg, #0d1117 0%, #0d1b2a 100%);">
+            <h3 style="color:var(--cloaca-accent); font-size:1rem; margin-bottom:.9rem;">📖 Cómo cruzar los datos</h3>
+            <ol style="padding-left:1.2rem; display:flex; flex-direction:column; gap:.6rem; font-size:.82rem; color:var(--muted); line-height:1.65;">
+                <li>Busca el nombre del fondo en el <strong style="color:var(--text);">Registro Mercantil</strong> → obtén el CIF y los administradores.</li>
+                <li>Introduce el CIF en la <strong style="color:var(--text);">Plataforma de Contratación</strong> → ¿han recibido contratos públicos?</li>
+                <li>Cruza los administradores con las <strong style="color:var(--text);">declaraciones de bienes</strong> → ¿alguno fue cargo público?</li>
+                <li>Busca la empresa matriz en <strong style="color:var(--text);">ICIJ Offshore Leaks</strong> → ¿tiene vehículos en paraísos fiscales?</li>
+                <li>Busca en <strong style="color:var(--text);">OpenLux</strong> → ¿tiene sociedad en Luxemburgo para tributar al 0%?</li>
+                <li>Si encuentras algo relevante, <a href="#colaborar" style="color:var(--cloaca-accent);">compártelo aquí →</a></li>
+            </ol>
+        </div>
+
     </div>
 </section>
 
@@ -1200,14 +1301,24 @@ const DIPUTADOS = [
     { nombre:"Míriam Nogueras",               partido:"JUNTS", camara:"Congreso", circ:"Barcelona",       inmuebles:3,  detalle:"Tres inmuebles",                     fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
     { nombre:"Carles Puigdemont",             partido:"JUNTS", camara:"Congreso", circ:"Girona",          inmuebles:2,  detalle:"Inmuebles en Cataluña",              fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
     { nombre:"Gabriel Rufián",                partido:"ERC",   camara:"Congreso", circ:"Barcelona",       inmuebles:1,  detalle:"Vivienda habitual",                  fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Rafael Hernando Fraile",        partido:"PP",    camara:"Congreso", circ:"Granada",         inmuebles:8,  detalle:"Viviendas, garaje y trastero en Granada y Madrid", fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Fátima Báñez García",           partido:"PP",    camara:"Senado",   circ:"Huelva",          inmuebles:7,  detalle:"Exministra de Empleo; viviendas en Huelva y Madrid", fuente:"https://www.senado.es/web/actividadparlamentaria/declaracionesbienes/index.html" },
+    { nombre:"Cayetana Álvarez de Toledo",    partido:"PP",    camara:"Congreso", circ:"Barcelona",       inmuebles:6,  detalle:"Varios inmuebles declarados, incluyendo herencia familiar", fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Elías Bendodo Benasayag",       partido:"PP",    camara:"Congreso", circ:"Málaga",          inmuebles:6,  detalle:"Viviendas en Málaga; excoordinador PP Andalucía", fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Javier Maroto",                 partido:"PP",    camara:"Senado",   circ:"Álava",           inmuebles:5,  detalle:"Inmuebles en Vitoria y Madrid declarados", fuente:"https://www.senado.es/web/actividadparlamentaria/declaracionesbienes/index.html" },
+    { nombre:"Antonio González Terol",        partido:"PP",    camara:"Congreso", circ:"Madrid",          inmuebles:5,  detalle:"Viviendas en Madrid y segunda residencia", fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"José Luis Ábalos",              partido:"GMP",   camara:"Congreso", circ:"Valencia",        inmuebles:4,  detalle:"Exministro de Transportes; actualmente Grupo Mixto Plural", fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"María Jesús Montero",           partido:"PSOE",  camara:"Congreso", circ:"Sevilla",         inmuebles:4,  detalle:"Ministra de Hacienda; vivienda en Sevilla y Madrid", fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Iván Espinosa de los Monteros", partido:"VOX",   camara:"Congreso", circ:"Madrid",          inmuebles:4,  detalle:"Patrimonio familiar con inmuebles declarados", fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
+    { nombre:"Jordi Turull",                  partido:"JUNTS", camara:"Congreso", circ:"Barcelona",       inmuebles:3,  detalle:"Secretario general de Junts; inmuebles en Cataluña", fuente:"https://www.congreso.es/es/transparencia/declaraciones-bienes" },
 ];
 
 function colorForPartido(p) {
-    const m = { PP:'#1e4b8c', PSOE:'#c0392b', VOX:'#3a7d29', SUMAR:'#5b1fa8', JUNTS:'#0097a7', ERC:'#f39c12', CS:'#e05f00' };
+    const m = { PP:'#1e4b8c', PSOE:'#c0392b', VOX:'#3a7d29', SUMAR:'#5b1fa8', JUNTS:'#0097a7', ERC:'#f39c12', CS:'#e05f00', GMP:'#4a4a4a' };
     return m[p] || '#555';
 }
 function badgeForPartido(p) {
-    const m = { PP:'b-pp', PSOE:'b-psoe', VOX:'b-vox', SUMAR:'b-upod', JUNTS:'b-junts', ERC:'', CS:'b-cs' };
+    const m = { PP:'b-pp', PSOE:'b-psoe', VOX:'b-vox', SUMAR:'b-upod', JUNTS:'b-junts', ERC:'', CS:'b-cs', GMP:'' };
     return `<span class="badge ${m[p]||''}" style="${m[p]?'':'background:#f39c12;color:#000;'}">${p}</span>`;
 }
 
